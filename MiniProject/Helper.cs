@@ -10,7 +10,7 @@ using System.Net.Mail;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 
-namespace WebMobileAssignment
+namespace MiniProject
 {
     public class Helper(IWebHostEnvironment en,
                         IHttpContextAccessor ct,

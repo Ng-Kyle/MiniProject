@@ -13,11 +13,54 @@
     <link rel="stylesheet" href="/css/output.css" asp-append-version="true"/>
     @RenderSection("head", false)
 </head>
-<body class="admin_body">
+<body class="flex flex-col p-8">
     <div class="info">@Html.Raw(TempData["Info"])</div>
-        
+    <header class="flex flex-col">
+        <nav class="flex justify-between p-8 text-xl">
+            <a href="/"><img src="logo.png" alt="AnonNews"/></a>
+            <div class="flex gap-4">
+                <form><input class="border" type="text"/></form>
+                <a class="" href="/Account/Login">Sign In</a>
+                <a></a>
+            </div>
+        </nav>
+        <nav class="flex justify-around p-4 border-solid border-y-4 border-pink-200">
+            <a>Category</a>
+            <a>Category</a>
+        </nav>
+    </header>
     @RenderBody()
-
+    <footer class="footer">
+       <div class="p-2 bg-rose-300 flex justify-around">
+           <div class="footer_company">
+               <img class ="footer_company-img" src="/images/V1-tar_umt_logo_(full_colour).png" alt="TARUMT"/>
+               <p>We provied a vibrant and immersive campus environment for students to develop competencies and values that lead to a fulfilling
+                   life and career.</p>
+           </div>
+           <div class="footer_nav">
+                <h2>Services</h2>
+                <a href="/">Home</a>
+                <a href="/Booking">Schedules</a>
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    <a href="/Account/Logout">Logout</a>
+                }
+                else
+                {
+                    <a href="/Account/Login">Login</a>
+                }
+           </div>
+           <div class="footer_contact">
+                <h2>Contact</h2>
+                <p>Penang Campus</p>
+                <p>77, Lorong Lembah Permai Tiga, 11200 Tanjung Bungah, Pulau Pinang, Malaysia.</p>
+                <p>Tel : (6)04-8995230 Email: penang@tarc.edu.my</p>
+           </div>
+       </div>
+       <div class="copyright">
+           <p>All Rights Reserved &copy; 2026. AnonNews</p>
+       </div>
+    </footer>
     <script src="/js/jquery.min.js"></script>
     <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
     <script src="/js/jquery.validate.min.js"></script>
