@@ -1,0 +1,24 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+<h1>@Model.Title</h1>
+
+@if (User.IsInRole("Member"))
+{
+    <button id="bmBtn" data-id="@Model.ArticleId">
+        @(ViewBag.IsBookmarked == true ? "🌟 Collected" : "⭐ Collect")
+    </button>
+
+    <script>
+        document.getElementById("bmBtn").addEventListener("click", async e => {
+            const btn = e.currentTarget;
+            const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
+            const data = await res.json();
+            btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
+        });
+    </script>
+}
+
+<div>@Html.Raw(Model.HTMLContent)</div>

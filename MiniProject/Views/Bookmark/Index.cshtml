@@ -1,0 +1,20 @@
+﻿@model List<Bookmark>
+
+<h2>My Collection</h2>
+
+@if (Model.Count == 0)
+{
+    <p>Does not have any collection.</p>
+}
+else
+{
+    @foreach (var b in Model)
+    {
+        <div>
+            <a asp-controller="Article" asp-action="Detail" asp-route-id="@b.Article.ArticleId">@b.Article.Title</a>
+            <form asp-controller="Bookmark" asp-action="Remove" asp-route-id="@b.BookmarkId" method="post" style="display:inline">
+                <button type="submit">Cancel</button>
+            </form>
+        </div>
+    }
+}
