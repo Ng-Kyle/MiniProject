@@ -1,5 +1,5 @@
-global using WebMobileAssignment;
-global using WebMobileAssignment.Models;
+global using MiniProject;
+global using MiniProject.Models;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
