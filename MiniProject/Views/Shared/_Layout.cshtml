@@ -27,7 +27,8 @@
         <nav class="flex justify-around p-4 border-solid border-y-4 border-pink-200">
             <a>Category</a>
             <a>Category</a>
-            <a asp-controller="Bookmark" asp-action="Index">My Collection</a>
+            <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@b.Article.ArticleId">@b.Article.Title</a>
+            <a asp-controller="History" asp-action="Index">Reading History</a>
         </nav>
     </header>
     @RenderBody()
