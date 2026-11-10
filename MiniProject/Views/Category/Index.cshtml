@@ -1,0 +1,60 @@
+﻿@model IEnumerable<MiniProject.Models.Genre>
+
+@{
+    ViewData["Title"] = "Article Listing";
+}
+
+<link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+
+<div class="cat-container">
+    <h1 class="cat-title">Article Listing</h1>
+
+    <form asp-action="Index" method="get" class="compact-filter-form">
+        <div class="filter-row">
+            <label class="filter-label">Filter By</label>
+            
+            <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" 
+                   class="filter-input" placeholder="Search category...">
+            
+            <select name="sortOrder" class="filter-select" onchange="this.form.submit()">
+                <option value="">Name (A - Z)</option>
+                <option value="name_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "name_desc")">Name (Z - A)</option>
+            </select>
+
+            <button type="submit" class="filter-submit-btn">SUBMIT</button>
+            <a asp-action="Index" class="filter-clear-btn">Clear</a>
+        </div>
+    </form>
+
+    <div class="filter-status">
+        Viewing items with Category: <strong>@(string.IsNullOrEmpty(ViewData["CurrentFilter"]?.ToString()) ? "All Categories" : ViewData["CurrentFilter"])</strong>
+        (Sorted by: @(ViewData["CurrentSort"]?.ToString() == "name_desc" ? "Z - A" : "A - Z"))
+    </div>
+
+    <hr class="filter-divider" />
+
+    <div class="cat-grid">
+        @foreach (var category in Model)
+        {
+            <div class="cat-card">
+                <div class="cat-card-img-placeholder">
+                    <span>@category.Name.Substring(0, 1).ToUpper()</span>
+                </div>
+                
+                <div class="cat-card-body">
+                    <h2 class="cat-card-title">@category.Name</h2>
+                    <a href="#" class="cat-card-link">View Articles &rarr;</a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- If no result -->
+    @if (!Model.Any())
+    {
+        <div class="cat-empty-state" style="text-align: center;">
+            <h3>No categories found</h3>
+            <p style="margin-top: 5px;">Try adjusting your search keyword</p>
+        </div>
+    }
+</div>

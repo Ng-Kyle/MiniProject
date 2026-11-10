@@ -120,3 +120,149 @@
         padding-left: 1rem;
     }
 }
+
+/* Category */
+.cat-container {
+    width: 100%;
+    margin: 2rem 0;
+    padding: 0 2rem;
+}
+
+.cat-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.compact-filter-form {
+    margin-bottom: 0.5rem;
+    text-align: left;
+}
+
+.filter-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-label {
+    font-weight: bold;
+    color: #333;
+    font-style: italic;
+    margin-right: 5px;
+}
+
+.filter-input, .filter-select {
+    padding: 5px 10px;
+    border: 1px solid #999;
+    border-radius: 3px;
+    font-size: 14px;
+    outline: none;
+}
+
+    .filter-input:focus, .filter-select:focus {
+        border-color: #FF8A9B;
+    }
+
+.filter-input {
+    width: 200px;
+}
+
+.filter-submit-btn {
+    background-color: #556270;
+    color: white;
+    border: none;
+    padding: 6px 15px;
+    border-radius: 3px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+    .filter-submit-btn:hover {
+        background-color: #434f5c;
+    }
+
+.filter-clear-btn {
+    color: #666;
+    font-size: 13px;
+    text-decoration: underline;
+    margin-left: 5px;
+}
+
+.filter-status {
+    font-size: 14px;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 1rem;
+    text-align: left;
+}
+
+.filter-divider {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin-bottom: 2rem;
+}
+
+.cat-grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+    .cat-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (min-width: 768px) {
+    .cat-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.cat-card {
+    background: white;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .cat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+.cat-card-img-placeholder {
+    height: 6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #FFB2BD, #FF8A9B);
+}
+
+.cat-card-body {
+    padding: 1rem;
+}
+
+.cat-card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 0.5rem;
+}
+
+.cat-card-link {
+    color: #e11d48;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
