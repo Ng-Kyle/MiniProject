@@ -11,3 +11,110 @@ namespace MiniProject.Models;
 
 // View Models ----------------------------------------------------------------
 
+public class LoginVM
+{
+    [Required(ErrorMessage = "Your email is required.")]
+    [StringLength(100, ErrorMessage = "Your email cannot exceed 100 characters.")]
+    [EmailAddress(ErrorMessage = "This is not a valid email address.")]
+    public string Email { get; set; }
+
+    [Required(ErrorMessage = "Your password is required.")]
+    [StringLength(100, ErrorMessage = "Your password cannot exceed 100 characters.")]
+    [DataType(DataType.Password)]
+    public string Password { get; set; }
+
+    public bool RememberMe { get; set; }
+}
+
+public class RegisterVM
+{
+    [Required(ErrorMessage = "First name is required.")]
+    [StringLength(100, ErrorMessage = "First name cannot exceed 100 characters.")]
+    [DisplayName("First Name")]
+    public string FirstName { get; set; }
+
+    [Required(ErrorMessage = "Last name is required.")]
+    [StringLength(100, ErrorMessage = "Last name cannot exceed 100 characters.")]
+    [DisplayName("Last Name")]
+    public string LastName { get; set; }
+
+    [Required(ErrorMessage = "Your email is required.")]
+    [StringLength(100, ErrorMessage = "Your email cannot exceed 100 characters.")]
+    [EmailAddress(ErrorMessage = "This is not a valid email address.")]
+    [Remote("CheckEmail", "Account", ErrorMessage = "Email already in use.")]
+    public string Email { get; set; }
+
+    [Required(ErrorMessage = "Your password is required.")]
+    [StringLength(100, MinimumLength = 5, ErrorMessage = "Your password must be within 5 and 100 characters."), DataType(DataType.Password)]
+    public string Password { get; set; }
+
+    [Required(ErrorMessage = "Your passwords do not match."), Compare("Password", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
+    [DisplayName("Confirm Password")]
+    public string Confirm { get; set; }
+
+
+}
+
+public class ResetPasswordVM
+{
+    [Required(ErrorMessage = "Your email is required.")]
+    [StringLength(100, ErrorMessage = "Your email cannot exceed 100 characters.")]
+    [EmailAddress(ErrorMessage = "This is not a valid email address.")]
+    public string Email { get; set; }
+}
+
+public class UpdateProfileVM
+{
+    public string? Email { get; set; }
+
+    [Required(ErrorMessage = "First name is required.")]
+    [StringLength(100, ErrorMessage = "First name cannot exceed 100 characters.")]
+    [DisplayName("First Name")]
+    public string FirstName { get; set; }
+
+    [Required(ErrorMessage = "Last name is required.")]
+    [StringLength(100, ErrorMessage = "Last name cannot exceed 100 characters.")]
+    [DisplayName("Last Name")]
+    public string LastName { get; set; }
+}
+
+public class UpdatePasswordVM
+{
+    [Required(ErrorMessage = "Your password is required.")]
+    [DisplayName("Current Password")]
+    public string Current { get; set; }
+
+    [Required(ErrorMessage = "Your password is required.")]
+    [StringLength(100, MinimumLength = 5, ErrorMessage = "Your password must be within 5 and 100 characters."), DataType(DataType.Password)]
+    [DisplayName("New Password")]
+    public string New { get; set; }
+
+    [Required(ErrorMessage = "Your passwords do not match."), Compare("New", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
+    [DisplayName("Confirm Password")]
+    public string Confirm { get; set; }
+}
+
+public class RegisterAdminVM
+{
+    [Required(ErrorMessage = "First name is required.")]
+    [StringLength(100, ErrorMessage = "First name cannot exceed 100 characters.")]
+    [DisplayName("First Name")]
+    public string FirstName { get; set; }
+
+    [Required(ErrorMessage = "Last name is required.")]
+    [StringLength(100, ErrorMessage = "Last name cannot exceed 100 characters.")]
+    [DisplayName("Last Name")]
+    public string LastName { get; set; }
+
+    [Required(ErrorMessage = "Your email is required.")]
+    [StringLength(100, ErrorMessage = "Your email cannot exceed 100 characters.")]
+    [EmailAddress(ErrorMessage = "This is not a valid email address.")]
+    public string Email { get; set; } = null!;
+
+    [Required(ErrorMessage = "Your password is required.")]
+    [StringLength(100, MinimumLength = 5, ErrorMessage = "Your password must be within 5 and 100 characters."), DataType(DataType.Password)]
+    public string Password { get; set; } = null!;
+
+    [Required(ErrorMessage = "Your passwords do not match."), Compare("Password", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
+    public string ConfirmPassword { get; set; } = null!;
+}

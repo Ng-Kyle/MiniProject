@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using System.Text.Json;
 
-namespace WebMobileAssignment
+namespace MiniProject
 {
     public static class Extensions
     {
