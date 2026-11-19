@@ -117,4 +117,8 @@ public class Comment
     public Article Article { get; set; }
     [DeleteBehavior(DeleteBehavior.NoAction)]
     public Member Member { get; set; }
+    public int? ParentCommentId { get; set; }
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Comment? ParentComment { get; set; }
+    public List<Comment> Replies { get; set; } = [];
 }

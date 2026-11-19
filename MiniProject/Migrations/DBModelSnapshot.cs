@@ -170,6 +170,9 @@ namespace MiniProject.Migrations
                     b.Property<int>("MemberUserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("ParentCommentId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -182,6 +185,8 @@ namespace MiniProject.Migrations
                     b.HasIndex("ArticleId");
 
                     b.HasIndex("MemberUserId");
+
+                    b.HasIndex("ParentCommentId");
 
                     b.ToTable("Comments");
                 });
@@ -380,9 +385,16 @@ namespace MiniProject.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
+                    b.HasOne("MiniProject.Models.Comment", "ParentComment")
+                        .WithMany("Replies")
+                        .HasForeignKey("ParentCommentId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.Navigation("Article");
 
                     b.Navigation("Member");
+
+                    b.Navigation("ParentComment");
                 });
 
             modelBuilder.Entity("MiniProject.Models.ReadingHistory", b =>
@@ -424,6 +436,11 @@ namespace MiniProject.Migrations
                     b.Navigation("Comments");
 
                     b.Navigation("ReadingHistory");
+                });
+
+            modelBuilder.Entity("MiniProject.Models.Comment", b =>
+                {
+                    b.Navigation("Replies");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Member", b =>
