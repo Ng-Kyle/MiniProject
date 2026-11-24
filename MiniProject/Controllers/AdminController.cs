@@ -13,7 +13,8 @@ public class AdminController(DB db, Helper hp) : Controller
 {
     public IActionResult Index()
     {
-        return RedirectToAction("", "");
+        ViewBag.AdminDashboard = "admin_sidenav-active";
+        return View();
     }
 
     public IActionResult Admins()

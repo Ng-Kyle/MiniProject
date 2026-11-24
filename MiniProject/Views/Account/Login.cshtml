@@ -1,0 +1,39 @@
+﻿@model MiniProject.Models.LoginVM
+@{
+    ViewBag.Title = "Account | Login";
+}
+<div class="account-box">
+    <h2>Login</h2>
+
+    <form method="post" class="form">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <input type="hidden" name="returnURL" value="@ViewBag.ReturnURL" />
+
+        <label asp-for="Email">Email</label>
+        <input asp-for="Email" autofocus />
+        <span asp-validation-for="Email"></span>
+
+        <label asp-for="Password">Password</label>
+        <div class="password-box">
+            <input asp-for="Password" />
+        </div>
+        <span asp-validation-for="Password"></span>
+
+        <label asp-for="RememberMe">Remember Me</label>
+        <div style="display: flex; align-items: center;">
+            <input asp-for="RememberMe" style="width: 20px; height: 20px; cursor: pointer;" />
+        </div>
+        <span></span>
+
+        <section>
+            <button>Login</button>
+            <button type="reset">Reset</button>
+        </section>
+    </form>
+
+    <p>
+        [ <a href="/Account/Register">Register</a> |
+        <a href="/Account/ResetPassword">Reset Password</a> ]
+    </p>
+</div>

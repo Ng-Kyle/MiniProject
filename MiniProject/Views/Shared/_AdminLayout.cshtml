@@ -1,0 +1,56 @@
+﻿@inject DB db
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewBag.Title ?? "Admin") - AnonNews</title>
+    <link rel="shortcut icon" href="/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    @RenderSection("head", false)
+</head>
+<body class="admin_body">
+    <div class="info">@Html.Raw(TempData["Info"])</div>
+    <header>
+        <nav class="admin_topnav">
+            <div class="admin_topnav-home">
+                <a href="/Admin"><img class="admin_topnav-icon" src="/images/favicon.png" />AnonNews</a>
+            </div>
+            <div class="admin_topnav-end">
+                <a asp-controller="Account" asp-action="Logout">Logout</a>
+            </div>
+        </nav>
+    </header>
+    <div class="admin_wrapper">
+        <aside class="admin_aside">
+            <nav class="admin_sidenav">
+                <a class="@ViewBag.AdminDashboard" href="/Admin">Dashboard</a>
+                <a class="@ViewBag.AdminArticles" href="/Article/Management">Articles</a>
+                <a class="@ViewBag.AdminGenres" href="/Genre/Management">Genres</a>
+                <a class="@ViewBag.AdminComments" href="/Comment/Management">Comments</a>
+                <a class="@ViewBag.AdminMembers" href="/Member/Management">Members</a>
+                <a class="@ViewBag.AdminListing" href="/Admin/Admins">Admins</a>
+            </nav>
+        </aside>
+        <main class="admin_main">
+            <div class="info">@Html.Raw(TempData["Info"])</div>
+            @RenderBody()
+        </main>
+    </div>
+    <footer class="admin_footer">
+        <div class="copyright">
+            <p>All Rights Reserved &copy; 2026. AnonNews</p>
+        </div>
+    </footer>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+</body>
+</html>

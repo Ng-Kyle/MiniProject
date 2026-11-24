@@ -164,7 +164,7 @@ public class AccountController(DB db, Helper hp) : Controller
         return View(vm);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Member")]
     public IActionResult Profile()
     {
         var u = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);

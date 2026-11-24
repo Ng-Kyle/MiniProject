@@ -20,7 +20,14 @@
             <a class="flex items-center gap-2" href="/"><img src="/images/favicon.png" alt="AnonNews"/><h1 class="text-7xl font-semibold">AnonNews</h1></a>
             <div class="flex items-center gap-4">
                 <form><input class="border bg-white" type="text"/></form>
-                <a class="text-xl" href="/Account/Login">Sign In</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a class="text-xl" href="/Account/Profile">Profile</a>
+                }
+                else
+                {
+                    <a class="text-xl" href="/Account/Login">Sign In</a>
+                }
                 <a asp-controller="Bookmark" asp-action="Index">My Bookmarks</a>
                 <a asp-controller="History" asp-action="Index">Reading History</a>
             </div>
