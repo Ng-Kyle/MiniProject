@@ -1,0 +1,76 @@
+﻿@model List<Article>
+@{
+    ViewData["Title"] = "My Subscription";
+    bool isSubscribed = ViewBag.IsSubscribed;
+    var genres = (List<Genre>)ViewBag.Genres;
+    int? selected = ViewBag.GenreId;
+}
+
+<div class="cat-container sub-page">
+    <h1 class="cat-title">My Subscription</h1>
+
+    <div class="sub-box">
+        <div>
+            <p class="sub-status">
+                @(isSubscribed ? "You are subscribed" : "You are not subscribed")
+            </p>
+            <p class="sub-text">
+                @(isSubscribed
+                    ? "You will receive the latest news and announcements by email."
+                    : "Subscribe to receive the latest news and announcements by email, without visiting the site.")
+            </p>
+        </div>
+        <form asp-action="Toggle" method="post">
+            <button type="submit" class="sub-btn @(isSubscribed ? "sub-btn-outline" : "sub-btn-primary")">
+                @(isSubscribed ? "Unsubscribe" : "Subscribe")
+            </button>
+        </form>
+    </div>
+
+    <hr class="filter-divider" />
+
+    @if (!isSubscribed)
+    {
+        <div class="sub-empty">
+            <p>Subscribe to see the latest news here.</p>
+        </div>
+    }
+    else
+    {
+        <h2 class="sub-title">Latest News</h2>
+
+        <div class="sub-tabs">
+            <a asp-action="Index" class="sub-tab @(selected == null ? "active" : "")">All</a>
+            @foreach (var g in genres)
+            {
+                <a asp-action="Index" asp-route-genreId="@g.GenreId"
+                   class="sub-tab @(selected == g.GenreId ? "active" : "")">@g.Name</a>
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="sub-empty">
+                <p>No articles found</p>
+            </div>
+        }
+        else
+        {
+            <div class="sub-list">
+                @foreach (var a in Model)
+                {
+                    <a asp-controller="Article" asp-action="Details" asp-route-id="@a.ArticleId" class="sub-item">
+                        <div>
+                            <p class="sub-item-title">@a.Title</p>
+                            <p class="sub-item-meta">
+                                @string.Join(", ", a.Genres.Select(g => g.Name))
+                                · @a.PublishedAt?.ToString("dd MMM yyyy")
+                            </p>
+                        </div>
+                        <span class="cat-card-link">Read</span>
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>

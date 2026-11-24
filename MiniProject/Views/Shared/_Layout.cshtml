@@ -32,6 +32,16 @@
                 }
                 <a asp-controller="Bookmark" asp-action="Index">My Bookmarks</a>
                 <a asp-controller="History" asp-action="Index">Reading History</a>
+                @if (User.IsInRole("Member"))
+                {
+                    <a asp-controller="Subscription" asp-action="Index" title="My Subscription" aria-label="My Subscription"
+                    class="flex items-center text-text hover:text-rose-400 @(currentController.Equals("Subscription") ? "text-rose-400" : "")">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0m6 0H9" />
+                    </svg>
+                    </a>
+                }
             </div>
         </nav>
         <nav class="flex bg-white px-24">
