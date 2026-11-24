@@ -1,5 +1,7 @@
 ﻿@inject DB db
-
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,15 +35,16 @@
             </div>
         </nav>
         <nav class="flex bg-white px-24">
-            <a href="/" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Home</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Politics</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Business</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Technology</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Education</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Health</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">World</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Sports</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:bg-rose-400 hover:text-white">Entertainment</a>
+            <a href="/" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400
+            @(currentController.Equals("Home") ? "bg-rose-400 text-alt-text font-bold" : "")">Home</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Politics</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Business</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Technology</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Education</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Health</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">World</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Sports</a>
+            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Entertainment</a>
         </nav>
     </header>
     <main class="flex-1">@RenderBody()</main>
@@ -49,31 +52,31 @@
        <div class="grid grid-cols-3 items-start gap-4 bg-rose-200 px-8 py-2">
            <div class="flex flex-col gap-2">
                <a class="flex items-center gap-2" href="/"><img class="h-24" src="/images/favicon.png" alt="AnonNews"/><h2 class="text-7xl font-semibold">AnonNews</h2></a>
-               <p>We provide the latest news most relevant to Malaysia readers to keep you up-to-date on all things Malaysia.</p>
+               <p class="text-text-muted">We provide the latest news most relevant to Malaysia readers to keep you up-to-date on all things Malaysia.</p>
            </div>
            <div class="flex flex-col justify-start gap-2 pt-2">
                 <h2 class="text-4xl font-bold">Categories</h2>
                 <div>
-                    <a href="/">Home</a>
-                    <a asp-controller="Category" asp-action="Index">Politics</a>
-                    <a asp-controller="Category" asp-action="Index">Business</a>
-                    <a asp-controller="Category" asp-action="Index">Technolgoy</a>
-                    <a asp-controller="Category" asp-action="Index">Education</a>
-                    <a asp-controller="Category" asp-action="Index">Health</a>
-                    <a asp-controller="Category" asp-action="Index">World</a>
-                    <a asp-controller="Category" asp-action="Index">Sports</a>
-                    <a asp-controller="Category" asp-action="Index">Entertainment</a>
+                    <a class="hover:text-rose-400 @(currentController.Equals("Home") ? "text-rose-400 font-semibold" : "")" href="/">Home</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Politics</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Business</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Technology</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Education</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Health</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">World</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Sports</a>
+                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Entertainment</a>
                 </div>
            </div>
            <div class="pt-2">
                 <h2 class="text-4xl font-bold">Contact</h2>
-                <p>Anon News</p>
-                <p>77, Lorong Lembah Permai Tiga, 11200 Tanjung Bungah, Pulau Pinang, Malaysia.</p>
-                <p>Tel : (6)04-8995230 Email: anontokyonews@gmail.com</p>
+                <p class="text-text-muted">Anon News</p>
+                <p class="text-text-muted">77, Lorong Lembah Permai Tiga, 11200 Tanjung Bungah, Pulau Pinang, Malaysia.</p>
+                <p class="text-text-muted">Tel : (6)04-8995230 Email: anontokyonews@gmail.com</p>
            </div>
        </div>
-       <div class="bg-rose-300 p-2 text-center font-bold">
-           <p>All Rights Reserved &copy; 2026. AnonNews</p>
+       <div class="bg-rose-400 p-2 text-center font-bold">
+           <p class="text-text">All Rights Reserved &copy; 2026. AnonNews</p>
        </div>
     </footer>
     <script src="/js/jquery.min.js"></script>
