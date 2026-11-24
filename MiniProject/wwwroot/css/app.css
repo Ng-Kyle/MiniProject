@@ -1,5 +1,18 @@
 ﻿@import "tailwindcss";
+@theme {
+    --color-bg-dark: hsl(0 0% 90%);
+    --color-bg: hsl(0 0% 95%);
+    --color-bg-light: hsl(0 0% 100%);
+    --color-text: hsl(0 0% 5%);
+    --color-text-muted: hsl(0 0% 30%);
+    --color-alt-text: hsl(0 0% 95%);
+}
 @layer base {
+    :root {
+        --primary: oklch(89.2% 0.058 10.001);
+        --primary-dark: oklch(71.2% 0.194 13.428);
+       
+    }
     /* Font ----------------------------------------------------------------------- */
     * {
         padding: 0;
@@ -8,13 +21,15 @@
     }
 
     body {
-        background-color: #f0f0f0;
+        background-color: var(--color-bg);
     }
 
     body, input, select, textarea, button {
         font: 16px Roboto, sans-serif;
     }
-
+    h1,h2,h3,h4,h5,h6{
+        color:var(--color-text)
+    }
 
     /* Pager ---------------------------------------------------------------------- */
 
