@@ -18,16 +18,16 @@
 <body class="flex min-h-screen flex-col justify-between">
     <div class="info">@Html.Raw(TempData["Info"])</div>
     <header class="flex flex-col">
-        <nav class="flex justify-between bg-rose-200 px-8 py-2 text-xl">
-            <a class="flex items-center gap-2" href="/"><img src="/images/favicon.png" alt="AnonNews"/><h1 class="text-7xl font-semibold">AnonNews</h1></a>
+        <nav class="flex items-center justify-between bg-rose-200 px-8 py-2 text-2xl font-semibold text-text">
+            <a class="flex items-center gap-2" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews"/><h1 class="text-5xl font-semibold text-text">AnonNews</h1></a>
+            <form class="max-w-md flex-1"><input class="w-full rounded-sm bg-bg-light p-2 px-4 focus:outline-2 focus:outline-offset-0 focus:outline-rose-400 focus:outline-solid" type="text" placeholder="Search for articles..."/></form>
             <div class="flex items-center gap-4">
-                <form><input class="border bg-white" type="text"/></form>
-                <a class="text-xl" href="/Account/Login">Sign In</a>
+                <a href="/Account/Login">Sign In</a>
                 <a asp-controller="Bookmark" asp-action="Index">My Bookmarks</a>
                 <a asp-controller="History" asp-action="Index">Reading History</a>
             </div>
         </nav>
-        <nav class="flex bg-white px-24">
+        <nav class="flex bg-bg-light px-24">
             <a href="/" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400
             @(currentController.Equals("Home") ? "bg-rose-400 text-alt-text font-bold" : "")">Home</a>
             <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Politics</a>
@@ -44,12 +44,12 @@
     <footer class="footer">
        <div class="grid grid-cols-3 items-start gap-4 bg-rose-200 px-8 py-2">
            <div class="flex flex-col gap-2">
-               <a class="flex items-center gap-2" href="/"><img class="h-24" src="/images/favicon.png" alt="AnonNews"/><h2 class="text-7xl font-semibold">AnonNews</h2></a>
+               <a class="flex items-center gap-2" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews"/><h2 class="text-5xl font-semibold">AnonNews</h2></a>
                <p class="text-text-muted">We provide the latest news most relevant to Malaysia readers to keep you up-to-date on all things Malaysia.</p>
            </div>
-           <div class="flex flex-col justify-start gap-2 pt-2">
-                <h2 class="text-4xl font-bold">Categories</h2>
-                <div>
+           <div class="flex flex-col justify-start gap-2 pt-3">
+                <h2 class="text-3xl font-bold">Categories</h2>
+                <div class="grid grid-cols-3 grid-rows-3 gap-2">
                     <a class="hover:text-rose-400 @(currentController.Equals("Home") ? "text-rose-400 font-semibold" : "")" href="/">Home</a>
                     <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Politics</a>
                     <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Business</a>
@@ -61,14 +61,16 @@
                     <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Entertainment</a>
                 </div>
            </div>
-           <div class="pt-2">
-                <h2 class="text-4xl font-bold">Contact</h2>
-                <p class="text-text-muted">Anon News</p>
-                <p class="text-text-muted">77, Lorong Lembah Permai Tiga, 11200 Tanjung Bungah, Pulau Pinang, Malaysia.</p>
-                <p class="text-text-muted">Tel : (6)04-8995230 Email: anontokyonews@gmail.com</p>
+           <div class="flex flex-col justify-start gap-2 pt-3">
+                <h2 class="text-3xl font-bold">Contact</h2>
+                <div>
+                    <p class="text-text-muted">Anon News</p>
+                    <p class="text-text-muted">77, Lorong Lembah Permai Tiga, 11200 Tanjung Bungah, Pulau Pinang, Malaysia.</p>
+                    <p class="text-text-muted">Tel : (6)04-8995230 Email: anontokyonews@gmail.com</p>
+                </div>
            </div>
        </div>
-       <div class="bg-rose-400 p-2 text-center font-bold">
+       <div class="bg-rose-300 p-2 text-center font-bold">
            <p class="text-text">All Rights Reserved &copy; 2026. AnonNews</p>
        </div>
     </footer>

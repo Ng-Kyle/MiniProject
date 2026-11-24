@@ -8,12 +8,11 @@ using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
-[Authorize(Roles = "Admin")]
 public class AdminController(DB db, Helper hp) : Controller
 {
     public IActionResult Index()
     {
-        return RedirectToAction("", "");
+        return View();
     }
 
     public IActionResult Admins()
