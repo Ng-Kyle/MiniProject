@@ -19,9 +19,10 @@
     <aside class="min-h-screen min-w-64 bg-rose-200">
         <nav>
             <h1>AnonTokyo</h1>
-        </nav>
-    </aside>
-    <div class="info">@Html.Raw(TempData["Info"])</div>
+            </nav>
+        </aside>
+        <main class="admin_main">
+            <div class="info">@Html.Raw(TempData["Info"])</div>
     <main class="flex-1">@RenderBody()</main>
     <script src="/js/jquery.min.js"></script>
     <script src="/js/jquery.unobtrusive-ajax.min.js"></script>

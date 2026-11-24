@@ -187,8 +187,8 @@
 }
 
 .filter-submit-btn {
-    background-color: #556270;
-    color: white;
+    background-color: var(--primary-dark);
+    color: black;
     border: none;
     padding: 6px 15px;
     border-radius: 3px;
@@ -280,4 +280,130 @@
     text-decoration: none;
     font-weight: bold;
     font-size: 0.85rem;
+}
+
+/* Subscription page */
+.sub-page {
+    --primary-mid: oklch(81% 0.117 11.638);
+}
+
+.sub-page .sub-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-bg-dark);
+    border-radius: 4px;
+}
+
+.sub-page .sub-status {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.sub-page .sub-text {
+    color: var(--color-text-muted);
+}
+
+.sub-page .sub-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: 1rem;
+}
+
+.sub-page .sub-btn {
+    cursor: pointer;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px;
+    font-weight: 700;
+    color: var(--color-text);
+    transition: background-color 0.2s;
+}
+
+.sub-page .sub-btn-primary {
+    background: var(--primary-dark);
+}
+
+.sub-page .sub-btn-primary:hover {
+    background: var(--primary-mid);
+}
+
+.sub-page .sub-btn-outline {
+    background: var(--color-bg-light);
+}
+
+.sub-page .sub-btn-outline:hover {
+    background: var(--primary);
+}
+
+.sub-page .sub-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.sub-page .sub-tab {
+    padding: 0.3rem 0.9rem;
+    border: 1px solid var(--color-bg-dark);
+    border-radius: 999px;
+    background: var(--color-bg-light);
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    transition: background-color 0.2s;
+}
+
+.sub-page .sub-tab:hover {
+    background: var(--primary);
+}
+
+.sub-page .sub-tab.active {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: var(--color-text);
+    font-weight: 700;
+}
+
+.sub-page .sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sub-page .sub-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--color-bg-light);
+    border: 1px solid var(--color-bg-dark);
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.sub-page .sub-item:hover {
+    background: var(--primary);
+}
+
+.sub-page .sub-item-title {
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.sub-page .sub-item-meta {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.sub-page .sub-empty {
+    padding: 2.5rem 0;
+    text-align: center;
+    color: var(--color-text-muted);
 }

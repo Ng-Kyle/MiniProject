@@ -1,0 +1,105 @@
+﻿@model MiniProject.Models.RegisterVM
+@{
+    ViewBag.Title = "Account | Register";
+}
+
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+
+<div class="account-box">
+    <h2>Register Account</h2>
+
+    <form method="post" class="form">
+        <div asp-validation-summary="ModelOnly"></div>
+
+        <label asp-for="FirstName">First Name</label>
+        <div>
+            <input asp-for="FirstName" autofocus autocomplete="off" />
+            <span asp-validation-for="FirstName"></span>
+        </div>
+        <span></span>
+
+        <label asp-for="LastName">Last Name</label>
+        <div>
+            <input asp-for="LastName" autocomplete="off" />
+            <span asp-validation-for="LastName"></span>
+        </div>
+        <span></span>
+
+        <label asp-for="Email">Email</label>
+        <div>
+            <input asp-for="Email" autocomplete="off" />
+            <span id="email-status" style="font-weight: bold; font-size: 0.85rem; margin-left: 8px;"></span>
+            <span asp-validation-for="Email"></span>
+        </div>
+        <span></span>
+
+        <label asp-for="Password"></label>
+        <div>
+            <div class="password-box">
+                <input asp-for="Password" />
+            </div>
+            <span asp-validation-for="Password"></span>
+        </div>
+        <span></span>
+
+        <label asp-for="Confirm"></label>
+        <div>
+            <div class="password-box">
+                <input asp-for="Confirm" />
+            </div>
+            <span asp-validation-for="Confirm"></span>
+        </div>
+        <span></span>
+
+        <div>
+            <div class="g-recaptcha" data-sitekey="6Lft27EtAAAAABmWjglFkMYispzyUeK4eR0ln9kJ"></div>
+        </div>
+
+        <section>
+            <button>Register</button>
+            <button type="reset">Reset</button>
+        </section>
+    </form>
+
+    <p>
+        Already have an account? <a href="/Account/Login">Login here</a>
+    </p>
+</div>
+
+@section foot {
+    <script>
+        const emailInput = document.getElementById('Email');
+        const emailStatus = document.getElementById('email-status');
+        let debounceTimer;
+
+        emailInput?.addEventListener('input', () => {
+            clearTimeout(debounceTimer);
+            const email = emailInput.value.trim();
+
+            if (!email || !email.includes('@@')) {
+                emailStatus.textContent = '';
+                return;
+            }
+
+            emailStatus.style.color = '#6c757d';
+            emailStatus.textContent = 'Checking...';
+
+            debounceTimer = setTimeout(async () => {
+                try {
+                    const res = await fetch(`/Account/CheckEmail?email=${encodeURIComponent(email)}`);
+                    const isAvailable = await res.json();
+
+                    if (isAvailable) {
+                        emailStatus.style.color = '#198754';
+                        emailStatus.textContent = 'Available';
+                    } else {
+                        emailStatus.style.color = '#dc3545';
+                        emailStatus.textContent = 'Already taken';
+                    }
+                } catch {
+                    emailStatus.textContent = '';
+                }
+            }, 400);
+        });
+    </script>
+}
