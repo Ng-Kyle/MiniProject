@@ -1,0 +1,79 @@
+﻿@inject DB db
+@{
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewBag.Title ?? "Profile") - AnonNews</title>
+    <link rel="shortcut icon" href="/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/output.css" asp-append-version="true" />
+    @RenderSection("head", false)
+</head>
+<body class="flex min-h-screen bg-bg-light text-text">
+    <aside class="flex min-h-screen w-64 flex-col justify-between bg-rose-200 p-6">
+        <div class="flex flex-col gap-6">
+            <a class="flex items-center gap-2" href="/">
+                <img class="h-10" src="/images/favicon.png" alt="AnonNews" />
+                <span class="text-3xl font-semibold text-text">AnonNews</span>
+            </a>
+
+            <nav class="flex flex-col gap-2 font-semibold">
+                <a href="/Account/Profile"
+                   class="rounded-sm px-4 py-2 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text @(currentAction == "Profile" ? "bg-rose-400 text-alt-text" : "")">
+                    My Profile
+                </a>
+                <a href="/Account/UpdateProfile"
+                   class="rounded-sm px-4 py-2 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text @(currentAction == "UpdateProfile" ? "bg-rose-400 text-alt-text" : "")">
+                    Update Profile
+                </a>
+                <a href="/Account/UpdatePassword"
+                   class="rounded-sm px-4 py-2 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text @(currentAction == "UpdatePassword" ? "bg-rose-400 text-alt-text" : "")">
+                    Update Password
+                </a>
+                <a asp-controller="Bookmark" asp-action="Index"
+                   class="rounded-sm px-4 py-2 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text @(currentController == "Bookmark" ? "bg-rose-400 text-alt-text" : "")">
+                    My Bookmarks
+                </a>
+                <a asp-controller="History" asp-action="Index"
+                   class="rounded-sm px-4 py-2 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text @(currentController == "History" ? "bg-rose-400 text-alt-text" : "")">
+                    Reading History
+                </a>
+            </nav>
+        </div>
+
+        <div class="flex flex-col gap-2 border-t border-rose-300 pt-4 font-semibold">
+            <a href="/" class="rounded-sm px-4 py-2 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text">
+                Back to News
+            </a>
+            <a asp-controller="Account" asp-action="Logout" class="rounded-sm px-4 py-2 text-red-700 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text">
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <div class="flex flex-1 flex-col justify-between">
+        <main class="flex-1 p-8">
+            <div class="info">@Html.Raw(TempData["Info"])</div>
+            @RenderBody()
+        </main>
+        <footer class="bg-rose-300 p-2 text-center font-bold">
+            <p class="text-text">All Rights Reserved &copy; 2026. AnonNews</p>
+        </footer>
+    </div>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+    @RenderSection("Scripts", false)
+</body>
+</html>

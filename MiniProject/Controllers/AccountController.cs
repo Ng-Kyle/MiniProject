@@ -32,6 +32,7 @@ public class AccountController(DB db, Helper hp) : Controller
         if (ModelState.IsValid)
         {
             TempData["Info"] = "Login successfully.";
+            bool isPersistent = u!.Role == "Member" && vm.RememberMe;
             hp.SignIn(u!.Email, u.Role, vm.RememberMe);
 
             if (!string.IsNullOrEmpty(returnURL) && Url.IsLocalUrl(returnURL))

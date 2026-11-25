@@ -13,12 +13,11 @@ public class AdminController(DB db, Helper hp) : Controller
 {
     public IActionResult Index()
     {
-        ViewBag.AdminDashboard = "admin_sidenav-active";
         return View();
     }
 
     public IActionResult Admins()
-    {
+    {   
         ViewBag.AdminListing = "admin_sidenav-active";
         ViewBag.Admins = db.Users.OfType<Admin>().ToList();
         return View(new RegisterAdminVM());
