@@ -1,12 +1,25 @@
-﻿using System.Security.Claims;
+﻿using System.Net;
+using System.Net.Mail;
+using System.Security.Claims;
+using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
 
-[Authorize(Roles = "Member")]
-public class SubscriptionController(DB db) : Controller
+[Authorize]
+public class SubscriptionController(
+    DB db,
+    IWebHostEnvironment env,
+    IServiceScopeFactory scopeFactory,
+    IConfiguration config,
+    ILogger<SubscriptionController> logger) : Controller
 {
+    readonly bool jobStarted = NewsletterJob.EnsureStarted(env, scopeFactory, config, logger);
+
+    bool IsAjax => Request.Headers["X-Requested-With"] == "XMLHttpRequest";
+
     async Task<Member?> GetCurrentMember()
     {
         var idText = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -19,33 +32,47 @@ public class SubscriptionController(DB db) : Controller
         return await db.Members.FirstOrDefaultAsync(m => m.Email == email);
     }
 
-    public async Task<IActionResult> Index(int? genreId)
+    // ===================== Member =====================
+
+    [Authorize(Roles = "Member")]
+    public async Task<IActionResult> Index(string? q)
     {
         var member = await GetCurrentMember();
         if (member == null) return RedirectToAction("Login", "Account");
 
-        var sub = await db.Subscriptions
-            .FirstOrDefaultAsync(s => s.Member.UserId == member.UserId);
+        var subscribed = await db.Subscriptions
+            .AnyAsync(s => s.Member.UserId == member.UserId && s.IsActive);
 
-        ViewBag.IsSubscribed = sub?.IsActive == true;
-        ViewBag.Genres = await db.Genres.OrderBy(g => g.Name).ToListAsync();
-        ViewBag.GenreId = genreId;
+        ViewBag.IsSubscribed = subscribed;
+        ViewBag.Q = q;
 
-        var query = db.Articles.Include(a => a.Genres).AsQueryable();
+        var rows = new List<NewsletterRow>();
+        if (subscribed)
+        {
+            var sent = NewsletterStore.All().Where(i => i.SentAt != null).ToList();
+            var ids = sent.Select(i => i.ArticleId).ToList();
 
-        if (genreId != null)
-            query = query.Where(a => a.Genres.Any(g => g.GenreId == genreId));
+            var query = db.Articles.Where(a => ids.Contains(a.ArticleId));
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                q = q.Trim();
+                query = query.Where(a => a.Title.Contains(q));
+            }
+            var articles = await query.ToListAsync();
 
-        var latest = await query
-            .OrderByDescending(a => a.PublishedAt)
-            .Take(20)
-            .ToListAsync();
+            rows = (from i in sent
+                    join a in articles on i.ArticleId equals a.ArticleId
+                    orderby i.SentAt descending, a.PublishedAt descending
+                    select new NewsletterRow(a, i)).ToList();
+        }
 
-        return View(latest);
+        if (IsAjax) return PartialView("List", rows);
+        return View(rows);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Member")]
     public async Task<IActionResult> Toggle()
     {
         var member = await GetCurrentMember();
@@ -54,18 +81,278 @@ public class SubscriptionController(DB db) : Controller
         var sub = await db.Subscriptions
             .FirstOrDefaultAsync(s => s.Member.UserId == member.UserId);
 
+        bool subscribed;
         if (sub == null)
         {
             db.Subscriptions.Add(new Subscription { Member = member, IsActive = true });
-            TempData["Info"] = "You are now subscribed.";
+            subscribed = true;
         }
         else
         {
             sub.IsActive = !sub.IsActive;
-            TempData["Info"] = sub.IsActive ? "You are now subscribed." : "You have unsubscribed.";
+            subscribed = sub.IsActive;
         }
 
         await db.SaveChangesAsync();
+
+        if (IsAjax) return Json(new { subscribed });
+
+        TempData["Info"] = subscribed
+            ? "You are now subscribed to the newsletter."
+            : "You have unsubscribed. You will no longer receive newsletter emails.";
         return RedirectToAction(nameof(Index));
+    }
+
+    // ===================== Admin =====================
+
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Manage(string? q)
+    {
+        var items = NewsletterStore.All();
+        var ids = items.Select(i => i.ArticleId).ToList();
+
+        var query = db.Articles.Where(a => ids.Contains(a.ArticleId));
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            q = q.Trim();
+            query = query.Where(a => a.Title.Contains(q));
+        }
+        var articles = await query.ToListAsync();
+
+        var rows = (from i in items
+                    join a in articles on i.ArticleId equals a.ArticleId
+                    orderby i.ScheduledAt descending, a.Title
+                    select new NewsletterRow(a, i)).ToList();
+
+        if (IsAjax) return PartialView("~/Views/AdminSubscriptionList.cshtml", rows);
+
+        ViewBag.Q = q;
+        return View("~/Views/AdminSubscription.cshtml", rows);
+    }
+
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Schedule(string? q)
+    {
+        var taken = NewsletterStore.All().Select(i => i.ArticleId).ToList();
+
+        var query = db.Articles.Where(a => a.PublishedAt != null && !taken.Contains(a.ArticleId));
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            q = q.Trim();
+            query = query.Where(a => a.Title.Contains(q));
+        }
+
+        var list = await query
+            .OrderByDescending(a => a.PublishedAt)
+            .Take(50)
+            .ToListAsync();
+
+        if (IsAjax) return PartialView("~/Views/AdminSubscriptionPicker.cshtml", list);
+
+        ViewBag.DefaultTime = DateTime.Now.AddMinutes(5).ToString("yyyy-MM-ddTHH:mm");
+        return View("~/Views/AdminSubscriptionSchedule.cshtml", list);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> Schedule(DateTime? scheduledAt, List<int> articleIds)
+    {
+        if (scheduledAt == null || articleIds.Count == 0)
+        {
+            TempData["Info"] = "Choose a send time and select at least one article.";
+            return RedirectToAction(nameof(Schedule));
+        }
+
+        var valid = await db.Articles
+            .Where(a => articleIds.Contains(a.ArticleId))
+            .Select(a => a.ArticleId)
+            .ToListAsync();
+
+        NewsletterStore.Schedule(valid, scheduledAt.Value);
+
+        TempData["Info"] = $"{valid.Count} article(s) scheduled for {scheduledAt:dd MMM yyyy, HH:mm}.";
+        return RedirectToAction(nameof(Manage));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public IActionResult Remove(int id)
+    {
+        if (NewsletterStore.Remove(id))
+            TempData["Info"] = "Article removed from the newsletter.";
+        return RedirectToAction(nameof(Manage));
+    }
+}
+
+public class NewsletterItem
+{
+    public int ArticleId { get; set; }
+    public DateTime ScheduledAt { get; set; } 
+    public DateTime? SentAt { get; set; }
+}
+
+public record NewsletterRow(Article Article, NewsletterItem Item);
+
+public static class NewsletterStore
+{
+    static readonly object gate = new();
+    static string? path;
+    static List<NewsletterItem> items = [];
+
+    public static void Init(string root)
+    {
+        lock (gate)
+        {
+            if (path != null) return;
+            var dir = Path.Combine(root, "App_Data");
+            Directory.CreateDirectory(dir);
+            path = Path.Combine(dir, "newsletter.json");
+            if (File.Exists(path))
+                items = JsonSerializer.Deserialize<List<NewsletterItem>>(File.ReadAllText(path)) ?? [];
+        }
+    }
+
+    public static List<NewsletterItem> All()
+    {
+        lock (gate) return items.ToList();
+    }
+
+    public static List<NewsletterItem> Due(DateTime now)
+    {
+        lock (gate) return items.Where(i => i.SentAt == null && i.ScheduledAt <= now).ToList();
+    }
+
+    public static void Schedule(IEnumerable<int> articleIds, DateTime at)
+    {
+        lock (gate)
+        {
+            foreach (var id in articleIds)
+            {
+                if (items.Any(i => i.ArticleId == id)) continue;
+                items.Add(new NewsletterItem { ArticleId = id, ScheduledAt = at });
+            }
+            Save();
+        }
+    }
+
+    public static bool Remove(int articleId)
+    {
+        lock (gate)
+        {
+            var removed = items.RemoveAll(i => i.ArticleId == articleId && i.SentAt == null) > 0;
+            if (removed) Save();
+            return removed;
+        }
+    }
+
+    public static void MarkSent(IEnumerable<int> articleIds, DateTime now)
+    {
+        lock (gate)
+        {
+            foreach (var i in items.Where(i => articleIds.Contains(i.ArticleId)))
+                i.SentAt = now;
+            Save();
+        }
+    }
+
+    static void Save()
+    {
+        File.WriteAllText(path!, JsonSerializer.Serialize(items, new JsonSerializerOptions { WriteIndented = true }));
+    }
+}
+
+public static class NewsletterJob
+{
+    static int started;
+    static int running;
+    static Timer? timer;
+
+    public static bool EnsureStarted(IWebHostEnvironment env, IServiceScopeFactory sf, IConfiguration cfg, ILogger log)
+    {
+        NewsletterStore.Init(env.ContentRootPath);
+
+        if (Interlocked.Exchange(ref started, 1) == 0)
+            timer = new Timer(_ => _ = RunAsync(sf, cfg, log), null, TimeSpan.FromSeconds(5), TimeSpan.FromMinutes(1));
+
+        return true;
+    }
+
+    static async Task RunAsync(IServiceScopeFactory sf, IConfiguration cfg, ILogger log)
+    {
+        if (Interlocked.Exchange(ref running, 1) == 1) return;
+        try
+        {
+            var due = NewsletterStore.Due(DateTime.Now);
+            if (due.Count == 0) return;
+
+            using var scope = sf.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<DB>();
+
+            var ids = due.Select(d => d.ArticleId).ToList();
+            var titles = await db.Articles
+                .Where(a => ids.Contains(a.ArticleId))
+                .ToDictionaryAsync(a => a.ArticleId, a => a.Title);
+
+            var emails = await db.Subscriptions
+                .Where(s => s.IsActive)
+                .Select(s => s.Member.Email)
+                .ToListAsync();
+
+            using var smtp = new SmtpClient(cfg["Smtp:Host"], int.Parse(cfg["Smtp:Port"] ?? "587"))
+            {
+                EnableSsl = true,
+                Credentials = new NetworkCredential(cfg["Smtp:User"], cfg["Smtp:Pass"])
+            };
+
+            foreach (var batch in due.GroupBy(d => d.ScheduledAt))
+            {
+                var batchIds = batch.Select(d => d.ArticleId).ToList();
+                var articles = batchIds.Where(titles.ContainsKey).Select(id => (Id: id, Title: titles[id])).ToList();
+
+                if (articles.Count > 0)
+                {
+                    var body = BuildBody(cfg, articles);
+                    var subject = $"New featured articles - {batch.Key:dd MMM yyyy}";
+
+                    foreach (var email in emails)
+                    {
+                        try
+                        {
+                            using var msg = new MailMessage(cfg["Smtp:From"]!, email, subject, body) { IsBodyHtml = true };
+                            await smtp.SendMailAsync(msg);
+                        }
+                        catch (Exception ex)
+                        {
+                            log.LogWarning(ex, "Could not send newsletter to {Email}", email);
+                        }
+                    }
+                }
+
+                NewsletterStore.MarkSent(batchIds, DateTime.Now);
+            }
+        }
+        catch (Exception ex)
+        {
+            log.LogError(ex, "Newsletter job failed");
+        }
+        finally
+        {
+            Interlocked.Exchange(ref running, 0);
+        }
+    }
+
+    static string BuildBody(IConfiguration cfg, List<(int Id, string Title)> articles)
+    {
+        var baseUrl = (cfg["App:BaseUrl"] ?? "").TrimEnd('/');
+        var sb = new StringBuilder();
+        sb.Append("<h2>New featured articles</h2><ul>");
+        foreach (var a in articles)
+            sb.Append($"<li><a href=\"{baseUrl}/Article/Details/{a.Id}\">{WebUtility.HtmlEncode(a.Title)}</a></li>");
+        sb.Append("</ul>");
+        sb.Append($"<p><a href=\"{baseUrl}/Subscription\">View the newsletter on the site</a></p>");
+        sb.Append($"<p style=\"color:#666;font-size:12px\">You are receiving this because you subscribed. <a href=\"{baseUrl}/Subscription\">Unsubscribe</a></p>");
+        return sb.ToString();
     }
 }

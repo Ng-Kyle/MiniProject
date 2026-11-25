@@ -1,0 +1,46 @@
+﻿@model List<NewsletterRow>
+@{
+    ViewData["Title"] = "Manage Newsletter";
+}
+
+<div class="cat-container sub-page">
+    <div class="sub-box">
+        <h1 class="cat-title" style="margin:0">Manage Newsletter</h1>
+        <a asp-controller="Subscription" asp-action="Schedule" class="sub-btn sub-btn-primary">Schedule Articles</a>
+    </div>
+
+    <hr class="filter-divider" />
+
+    <div class="sub-search">
+        <label for="q" class="filter-label">Search</label>
+        <input type="text" id="q" class="sub-input" placeholder="Search featured articles..."
+               value="@ViewBag.Q" autocomplete="off" />
+    </div>
+
+    <div id="list">
+        <partial name="~/Views/Admin/_AdminSubscriptionList.cshtml" model="Model" />
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $q = $('#q'), $list = $('#list'), timer, req;
+
+            function load() {
+                if (req) req.abort();
+                req = $.get('@Url.Action("Manage", "Subscription")', { q: $q.val() })
+                    .done(function (html) { $list.html(html); })
+                    .fail(function (xhr, status) {
+                        if (status !== 'abort')
+                            $list.html('<div class="sub-empty"><p>Could not load articles. Please try again.</p></div>');
+                    });
+            }
+
+            $q.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+        });
+    </script>
+}
