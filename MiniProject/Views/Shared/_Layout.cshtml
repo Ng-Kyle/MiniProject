@@ -21,17 +21,23 @@
         <nav class="flex items-center justify-between bg-rose-200 px-8 py-2 text-2xl font-semibold text-text">
             <a class="flex items-center gap-2" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews"/><h1 class="text-5xl font-semibold text-text">AnonNews</h1></a>
             <form class="max-w-md flex-1"><input class="w-full rounded-sm bg-bg-light p-2 px-4 focus:outline-2 focus:outline-offset-0 focus:outline-rose-400 focus:outline-solid" type="text" placeholder="Search for articles..."/></form>
-            <div class="flex items-center gap-4">
-                @if (User.Identity?.IsAuthenticated == true)
+            <div class="flex items-center gap-4 text-xl">
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member"))
                 {
-                    <a class="text-xl" href="/Account/Profile">Profile</a>
+                    <div class="group relative">
+                        <a class="hover:text-rose-400" href="/Account/Profile">Profile</a>
+                        <div class="absolute right-0 hidden w-44 flex-col bg-bg-light shadow-md group-hover:flex">
+                            <a href="/Account/Profile" class="px-4 py-3 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text">My Profile</a>
+                            <a asp-controller="Account" asp-action="Logout" class="px-4 py-3 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text">Logout</a>
+                        </div>
+                    </div>
                 }
                 else
                 {
-                    <a class="text-xl" href="/Account/Login">Sign In</a>
+                    <a class="hover:text-rose-400" href="/Account/Login">Sign In</a>
                 }
-                <a asp-controller="Bookmark" asp-action="Index">My Bookmarks</a>
-                <a asp-controller="History" asp-action="Index">Reading History</a>
+                <a class="hover:text-rose-400" asp-controller="Bookmark" asp-action="Index">My Bookmarks</a>
+                <a class="hover:text-rose-400" asp-controller="History" asp-action="Index">Reading History</a>
                 @if (User.IsInRole("Member"))
                 {
                     <a asp-controller="Subscription" asp-action="Index" title="My Subscription" aria-label="My Subscription"

@@ -8,6 +8,7 @@ using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class AdminController(DB db, Helper hp) : Controller
 {
     public IActionResult Index()
@@ -16,7 +17,7 @@ public class AdminController(DB db, Helper hp) : Controller
     }
 
     public IActionResult Admins()
-    {
+    {   
         ViewBag.AdminListing = "admin_sidenav-active";
         ViewBag.Admins = db.Users.OfType<Admin>().ToList();
         return View(new RegisterAdminVM());

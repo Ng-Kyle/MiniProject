@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewBag.Title ?? "Account") - AnonNews</title>
+    <link rel="shortcut icon" href="/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/output.css" asp-append-version="true" />
+    @RenderSection("head", false)
+</head>
+<body class="flex min-h-screen flex-col justify-between bg-bg-light text-text">
+    <div class="info">@Html.Raw(TempData["Info"])</div>
+    <header>
+        <nav class="flex items-center justify-between bg-rose-200 px-8 py-2 text-2xl font-semibold text-text">
+            <a class="flex items-center gap-2" href="/">
+                <img class="h-12" src="/images/favicon.png" alt="AnonNews" />
+                <h1 class="text-5xl font-semibold text-text">AnonNews</h1>
+            </a>
+            <div class="flex items-center gap-4 text-xl">
+                <a class="hover:text-rose-400" href="/">Home</a>
+                <a class="hover:text-rose-400" href="/Account/Login">Sign In</a>
+                <a class="hover:text-rose-400" href="/Account/Register">Register</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex flex-1 items-center justify-center p-8">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-rose-300 p-2 text-center font-bold">
+        <p class="text-text">All Rights Reserved &copy; 2026. AnonNews</p>
+    </footer>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+    @RenderSection("Scripts", false)
+</body>
+</html>

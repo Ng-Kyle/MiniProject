@@ -87,7 +87,7 @@ namespace MiniProject
 
             AuthenticationProperties properties = new()
             {
-                IsPersistent = rememberMe || role == "Admin",
+                IsPersistent = rememberMe,
             };
 
             ct.HttpContext!.SignInAsync(principal, properties);

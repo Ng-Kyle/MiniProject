@@ -1,12 +1,8 @@
 ﻿@model MiniProject.Models.User
 @{
+    Layout = "_MemberLayout";
+    ViewBag.MemberProfile = "admin_sidenav-active";
     ViewBag.Title = "Account | Profile";
-
-    if (User.IsInRole("Admin"))
-    {
-        Layout = "_AdminLayout";
-        ViewBag.AdminProfile = "admin_sidenav-active";
-    }
 }
 
 <div class="account-box">
@@ -29,13 +25,5 @@
         <b>@Model.Role</b>
         <br />
 
-        <section>
-            @if (User.IsInRole("Member"))
-            {
-                <a href="/Account/UpdateProfile" class="btn-action">Update Profile</a>
-            }
-            <a href="/Account/UpdatePassword" class="btn-action" style="background-color: #ffffff;">Update Password</a>
-            <a href="/Account/Logout" class="btn-action" style="background-color: #f8d7da; color: #842029;">Logout</a>
-        </section>
     </div>
 </div>
