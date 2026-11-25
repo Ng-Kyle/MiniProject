@@ -187,8 +187,8 @@
 }
 
 .filter-submit-btn {
-    background-color: #556270;
-    color: white;
+    background-color: var(--primary-dark);
+    color: black;
     border: none;
     padding: 6px 15px;
     border-radius: 3px;
