@@ -13,7 +13,7 @@ public class BookmarkController(DB db) : Controller
     // collection
     public async Task<IActionResult> Index(string? q)
     {
-        var list = await db.Bookmarks
+        var query = db.Bookmarks
             .Where(b => b.Member.UserId == CurrentUserId)
             .Include(b => b.Article)
             .AsQueryable();
