@@ -2,9 +2,16 @@
 
 <h2>My Collection</h2>
 
+<form asp-controller="Bookmark" asp-action="Index" method="get" id="search-form">
+    <input type="text" id="q" name="q" value="@ViewBag.Q" class="filter-input"
+           placeholder="Search collection..." autocomplete="off" />
+</form>
+
+<div id="results">
+
 @if (Model.Count == 0)
 {
-    <p>Does not have any collection.</p>
+    <p>@(string.IsNullOrWhiteSpace(ViewBag.Q as string) ? "Does not have any collection." : "No matching articles found.")</p>
 }
 else
 {
@@ -17,4 +24,36 @@ else
             </form>
         </div>
     }
+}
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $q = $('#q'), $results = $('#results'), url = '@Url.Action("Index", "Bookmark")', timer, req;
+
+            function load() {
+                if (req) req.abort();
+                req = $.get(url, { q: $q.val() })
+                    .done(function (html) {
+                        var $inner = $('<div>').append($.parseHTML(html)).find('#results');
+                        if ($inner.length) $results.html($inner.html());
+                    })
+                    .fail(function (xhr, status) {
+                        if (status !== 'abort') $results.html('<p>Could not load results. Please try again.</p>');
+                    });
+            }
+
+            $q.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+
+            $('#search-form').on('submit', function (e) {
+                e.preventDefault();
+                clearTimeout(timer);
+                load();
+            });
+        });
+    </script>
 }

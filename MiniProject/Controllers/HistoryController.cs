@@ -1,8 +1,9 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
+using System.Security.Claims;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 [Authorize(Roles = "Member")]
 public class HistoryController(DB db) : Controller
@@ -16,13 +17,25 @@ public class HistoryController(DB db) : Controller
     }
 
     // history list
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? q)
     {
         var list = await db.ReadingHistories
             .Where(h => h.Member.UserId == CurrentUserId)
             .Include(h => h.Article)
             .OrderByDescending(h => h.ReadingHistoryId)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var s = q.Trim();
+            query = query.Where(h => h.Article.Title.Contains(s));
+        }
+
+        var list = await query
+            .OrderByDescending(h => h.ReadingHistoryId)
             .ToListAsync();
+
+        ViewBag.Q = q;
         return View(list);
     }
 
