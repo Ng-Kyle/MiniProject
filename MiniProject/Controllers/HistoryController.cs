@@ -16,12 +16,16 @@ public class HistoryController(DB db) : Controller
         .First();
 
     // history list
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
-        var list = await db.ReadingHistories
-            .Where(h => h.Member.UserId == CurrentUserId)
-            .Include(h => h.Article)
-            .AsQueryable();
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentSort"] = sortOrder;
+
+        int uid = CurrentUserId;
+
+        IQueryable<ReadingHistory> query = db.ReadingHistories
+            .Where(h => h.Member.UserId == uid)
+            .Include(h => h.Article);
 
         if (!string.IsNullOrWhiteSpace(searchString))
         {
@@ -35,8 +39,8 @@ public class HistoryController(DB db) : Controller
             _ => query.OrderBy(h => h.Article.Title),
         };
 
-    var list = await query.ToListAsync();
-    return View(list);
+        var list = await query.ToListAsync();
+        return View(list);
 }
 
     [HttpPost]

@@ -17,10 +17,8 @@ public class BookmarkController(DB db) : Controller
     // collection
     public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
-        var list = await db.Bookmarks
-            .Where(b => b.Member.UserId == CurrentUserId)
-            .Include(b => b.Article)
-            .AsQueryable();
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentSort"] = sortOrder;
 
         int uid = CurrentUserId;
 
@@ -34,9 +32,11 @@ public class BookmarkController(DB db) : Controller
             query = query.Where(b => b.Article.Title.Contains(s));
         }
 
-        var list = await query
-        .OrderByDescending(b => b.BookmarkId)
-        .ToListAsync();
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(b => b.Article.Title),
+            _ => query.OrderBy(b => b.Article.Title),
+        };
 
         var list = await query.ToListAsync();
         return View(list);
