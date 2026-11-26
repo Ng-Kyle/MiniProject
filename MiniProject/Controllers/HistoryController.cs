@@ -17,8 +17,10 @@ public class HistoryController(DB db) : Controller
     // history list
     public async Task<IActionResult> Index(string? q)
     {
-        var list = await db.ReadingHistories
-            .Where(h => h.Member.UserId == CurrentUserId)
+        int uid = CurrentUserId;
+
+        var query = db.ReadingHistories
+            .Where(h => h.Member.UserId == uid)
             .Include(h => h.Article)
             .AsQueryable();
 

@@ -17,8 +17,10 @@ public class BookmarkController(DB db) : Controller
     // collection
     public async Task<IActionResult> Index(string? q)
     {
-        var list = await db.Bookmarks
-            .Where(b => b.Member.UserId == CurrentUserId)
+        int uid = CurrentUserId;
+
+        var query = db.Bookmarks
+            .Where(b => b.Member.UserId == uid)
             .Include(b => b.Article)
             .AsQueryable();
 
@@ -29,8 +31,8 @@ public class BookmarkController(DB db) : Controller
         }
 
         var list = await query
-        .OrderByDescending(b => b.BookmarkId)
-        .ToListAsync();
+            .OrderByDescending(b => b.BookmarkId)
+            .ToListAsync();
 
         ViewBag.Q = q;
         return View(list);
