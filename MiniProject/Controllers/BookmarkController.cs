@@ -21,33 +21,27 @@ public class BookmarkController(DB db) : Controller
     }
 
     // collection
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
-        // no cubscribe cannot collect
-        if (!await IsSubscribed())
-        {
-            TempData["Info"] = "Please subscribe to use bookmarks.";
-            return RedirectToAction("Index", "Subscription");
-        }
-
         int uid = CurrentUserId;
 
-        var query = db.Bookmarks
+        IQueryable<Bookmark> query = db.Bookmarks
             .Where(b => b.Member.UserId == uid)
-            .Include(b => b.Article)
-            .AsQueryable();
+            .Include(b => b.Article);
 
-        if (!string.IsNullOrWhiteSpace(q))
+        if (!string.IsNullOrWhiteSpace(searchString))
         {
-            var s = q.Trim();
+            var s = searchString.Trim();
             query = query.Where(b => b.Article.Title.Contains(s));
         }
 
-        var list = await query
-            .OrderByDescending(b => b.BookmarkId)
-            .ToListAsync();
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(b => b.Article.Title),
+            _ => query.OrderBy(b => b.Article.Title),
+        };
 
-        ViewBag.Q = q;
+        var list = await query.ToListAsync();
         return View(list);
     }
 

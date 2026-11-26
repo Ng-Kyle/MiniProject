@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
 
@@ -21,34 +22,29 @@ public class HistoryController(DB db) : Controller
     }
 
     // history list
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
-        if (!await IsSubscribed())
-        {
-            TempData["Info"] = "Please subscribe to use reading history.";
-            return RedirectToAction("Index", "Subscription");
-        }
-
         int uid = CurrentUserId;
 
-        var query = db.ReadingHistories
+        IQueryable<ReadingHistory> query = db.ReadingHistories
             .Where(h => h.Member.UserId == uid)
-            .Include(h => h.Article)
-            .AsQueryable();
+            .Include(h => h.Article);
 
-        if (!string.IsNullOrWhiteSpace(q))
+        if (!string.IsNullOrWhiteSpace(searchString))
         {
-            var s = q.Trim();
+            var s = searchString.Trim();
             query = query.Where(h => h.Article.Title.Contains(s));
         }
 
-        var list = await query
-            .OrderByDescending(h => h.ReadingHistoryId)
-            .ToListAsync();
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(h => h.Article.Title),
+            _ => query.OrderBy(h => h.Article.Title),
+        };
 
-        ViewBag.Q = q;
+        var list = await query.ToListAsync();
         return View(list);
-    }
+}
 
     [HttpPost]
     public async Task<IActionResult> Remove(int id)
