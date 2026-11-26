@@ -36,8 +36,22 @@
                 {
                     <a class="hover:text-rose-400" href="/Account/Login">Sign In</a>
                 }
-                <a class="hover:text-rose-400" asp-controller="Bookmark" asp-action="Index">My Bookmarks</a>
-                <a class="hover:text-rose-400" asp-controller="History" asp-action="Index">Reading History</a>
+                @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member"))
+                    {
+                        <a asp-controller="Bookmark" asp-action="Index" title="My Bookmarks" aria-label="My Bookmarks"
+                           class="flex items-center text-text hover:text-rose-400 @(currentController.Equals("Bookmark") ? "text-rose-400" : "")">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5z" />
+                            </svg>
+                        </a>
+                        <a asp-controller="History" asp-action="Index" title="Reading History" aria-label="Reading History"
+                           class="flex items-center text-text hover:text-rose-400 @(currentController.Equals("History") ? "text-rose-400" : "")">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z" />
+                            </svg>
+                        </a>
+                    }
+
                 @if (User.IsInRole("Member"))
                 {
                     <a asp-controller="Subscription" asp-action="Index" title="My Subscription" aria-label="My Subscription"
