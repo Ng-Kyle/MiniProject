@@ -2,8 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
-using System.Security.Claims;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 [Authorize(Roles = "Member")]
 public class HistoryController(DB db) : Controller
@@ -14,9 +12,23 @@ public class HistoryController(DB db) : Controller
         .Select(u => u.UserId)
         .First();
 
+    // subscribe
+    async Task<bool> IsSubscribed()
+    {
+        int uid = CurrentUserId;
+        return await db.Subscriptions
+            .AnyAsync(s => s.Member.UserId == uid && s.IsActive);
+    }
+
     // history list
     public async Task<IActionResult> Index(string? q)
     {
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to use reading history.";
+            return RedirectToAction("Index", "Subscription");
+        }
+
         int uid = CurrentUserId;
 
         var query = db.ReadingHistories
@@ -41,6 +53,12 @@ public class HistoryController(DB db) : Controller
     [HttpPost]
     public async Task<IActionResult> Remove(int id)
     {
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to use reading history.";
+            return RedirectToAction("Index", "Subscription");
+        }
+
         int uid = CurrentUserId;
 
         var h = await db.ReadingHistories
@@ -56,6 +74,12 @@ public class HistoryController(DB db) : Controller
     [HttpPost]
     public async Task<IActionResult> Clear()
     {
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to use reading history.";
+            return RedirectToAction("Index", "Subscription");
+        }
+
         int uid = CurrentUserId;
 
         await db.ReadingHistories

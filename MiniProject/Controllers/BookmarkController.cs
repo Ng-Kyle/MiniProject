@@ -2,8 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
-using System.Security.Claims;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 [Authorize(Roles = "Member")]
 public class BookmarkController(DB db) : Controller
@@ -14,9 +12,24 @@ public class BookmarkController(DB db) : Controller
         .Select(u => u.UserId)
         .First();
 
+    // subscribe
+    async Task<bool> IsSubscribed()
+    {
+        int uid = CurrentUserId;
+        return await db.Subscriptions
+            .AnyAsync(s => s.Member.UserId == uid && s.IsActive);
+    }
+
     // collection
     public async Task<IActionResult> Index(string? q)
     {
+        // no cubscribe cannot collect
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to use bookmarks.";
+            return RedirectToAction("Index", "Subscription");
+        }
+
         int uid = CurrentUserId;
 
         var query = db.Bookmarks
@@ -38,39 +51,38 @@ public class BookmarkController(DB db) : Controller
         return View(list);
     }
 
-    // subscribe
-    async Task<bool> IsSubscribed()
-    {
-        int uid = CurrentUserId;
-        return await db.Subscriptions
-            .AnyAsync(s => s.Member.UserId == uid && s.IsActive);
-    }
-
     public async Task<IActionResult> Details(int id)
     {
         var article = await db.Articles.FirstOrDefaultAsync(a => a.ArticleId == id);
         if (article == null) return NotFound();
 
         int uid = CurrentUserId;
-        ViewBag.IsSubscribed = await IsSubscribed();
-        ViewBag.IsBookmarked = await db.Bookmarks
-            .AnyAsync(b => b.Member.UserId == uid && b.Article.ArticleId == id);
+        bool subscribed = await IsSubscribed();
+        ViewBag.IsSubscribed = subscribed;
+        ViewBag.IsBookmarked = false;
 
-        bool exists = await db.ReadingHistories
-            .AnyAsync(h => h.Member.UserId == uid && h.Article.ArticleId == id);
-        if (!exists)
+        if (subscribed)
         {
-            var member = await db.Members.FindAsync(uid);
-            db.ReadingHistories.Add(new ReadingHistory { Member = member!, Article = article });
-            await db.SaveChangesAsync();
+            ViewBag.IsBookmarked = await db.Bookmarks
+                .AnyAsync(b => b.Member.UserId == uid && b.Article.ArticleId == id);
+
+            // record history（if have then no repeat）
+            bool exists = await db.ReadingHistories
+                .AnyAsync(h => h.Member.UserId == uid && h.Article.ArticleId == id);
+            if (!exists)
+            {
+                var member = await db.Members.FindAsync(uid);
+                db.ReadingHistories.Add(new ReadingHistory { Member = member!, Article = article });
+                await db.SaveChangesAsync();
+            }
         }
 
         ViewBag.Comments = await db.Comments
-             .Where(c => c.Article.ArticleId == id && c.ParentComment == null)
-             .Include(c => c.Member)
-             .Include(c => c.Replies).ThenInclude(r => r.Member)
-             .OrderByDescending(c => c.CreatedAt)
-             .ToListAsync();
+            .Where(c => c.Article.ArticleId == id && c.ParentComment == null)
+            .Include(c => c.Member)
+            .Include(c => c.Replies).ThenInclude(r => r.Member)
+            .OrderByDescending(c => c.CreatedAt)
+            .ToListAsync();
 
         return View(article);
     }
@@ -109,6 +121,13 @@ public class BookmarkController(DB db) : Controller
     [HttpPost]
     public async Task<IActionResult> Remove(int id)
     {
+        // no subscribe cannot bookmark
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to use bookmarks.";
+            return RedirectToAction("Index", "Subscription");
+        }
+
         int uid = CurrentUserId;
 
         var bm = await db.Bookmarks
