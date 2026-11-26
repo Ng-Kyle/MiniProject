@@ -1,27 +1,26 @@
-﻿@model List<Article>
+﻿@model List<NewsletterRow>
 @{
-    ViewData["Title"] = "My Subscription";
+    ViewData["Title"] = "Newsletter";
     bool isSubscribed = ViewBag.IsSubscribed;
-    var genres = (List<Genre>)ViewBag.Genres;
-    int? selected = ViewBag.GenreId;
 }
 
 <div class="cat-container sub-page">
-    <h1 class="cat-title">My Subscription</h1>
+    <h1 class="cat-title">Newsletter</h1>
 
     <div class="sub-box">
-        <div>
-            <p class="sub-status">
+        <div aria-live="polite">
+            <p class="sub-status" id="sub-status">
                 @(isSubscribed ? "You are subscribed" : "You are not subscribed")
             </p>
-            <p class="sub-text">
+            <p class="sub-text" id="sub-text">
                 @(isSubscribed
-                    ? "You will receive the latest news and announcements by email."
-                    : "Subscribe to receive the latest news and announcements by email, without visiting the site.")
+                    ? "You will be emailed when new featured articles are sent out."
+                    : "Subscribe to be emailed about new featured articles, without visiting the site.")
             </p>
+            <p class="sub-error" id="sub-error" hidden>Something went wrong. Please try again.</p>
         </div>
-        <form asp-action="Toggle" method="post">
-            <button type="submit" class="sub-btn @(isSubscribed ? "sub-btn-outline" : "sub-btn-primary")">
+        <form asp-action="Toggle" method="post" id="sub-form">
+            <button type="submit" id="sub-btn" class="sub-btn @(isSubscribed ? "sub-btn-outline" : "sub-btn-primary")">
                 @(isSubscribed ? "Unsubscribe" : "Subscribe")
             </button>
         </form>
@@ -29,48 +28,69 @@
 
     <hr class="filter-divider" />
 
-    @if (!isSubscribed)
-    {
-        <div class="sub-empty">
-            <p>Subscribe to see the latest news here.</p>
-        </div>
-    }
-    else
-    {
-        <h2 class="sub-title">Latest News</h2>
+    <div class="sub-empty" id="locked" hidden="@isSubscribed">
+        <p>Subscribe to read the newsletter here.</p>
+    </div>
 
-        <div class="sub-tabs">
-            <a asp-action="Index" class="sub-tab @(selected == null ? "active" : "")">All</a>
-            @foreach (var g in genres)
-            {
-                <a asp-action="Index" asp-route-genreId="@g.GenreId"
-                   class="sub-tab @(selected == g.GenreId ? "active" : "")">@g.Name</a>
-            }
+    <div id="newsletters" hidden="@(!isSubscribed)">
+        <div class="sub-search">
+            <label for="q" class="filter-label">Search</label>
+            <input type="text" id="q" class="sub-input" placeholder="Search featured articles..."
+                   value="@ViewBag.Q" autocomplete="off" />
         </div>
 
-        @if (!Model.Any())
-        {
-            <div class="sub-empty">
-                <p>No articles found</p>
-            </div>
-        }
-        else
-        {
-            <div class="sub-list">
-                @foreach (var a in Model)
-                {
-                    <a asp-controller="Article" asp-action="Details" asp-route-id="@a.ArticleId" class="sub-item">
-                        <div>
-                            <p class="sub-item-title">@a.Title</p>
-                            <p class="sub-item-meta">
-                                @string.Join(", ", a.Genres.Select(g => g.Name))
-                                · @a.PublishedAt?.ToString("dd MMM yyyy")
-                            </p>
-                        </div>
-                        <span class="cat-card-link">Read</span>
-                    </a>
-                }
-            </div>
-        }
-    }
+        <div id="list">
+            <partial name="List" model="Model" />
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $q = $('#q'), $list = $('#list'), timer, req;
+
+            function load() {
+                if (req) req.abort();
+                req = $.get('@Url.Action("Index")', { q: $q.val() })
+                    .done(function (html) { $list.html(html); })
+                    .fail(function (xhr, status) {
+                        if (status !== 'abort')
+                            $list.html('<div class="sub-empty"><p>Could not load articles. Please try again.</p></div>');
+                    });
+            }
+
+            $q.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+
+            function render(on) {
+                $('#sub-status').text(on ? 'You are subscribed' : 'You are not subscribed');
+                $('#sub-text').text(on
+                    ? 'You will be emailed when new featured articles are sent out.'
+                    : 'Subscribe to be emailed about new featured articles, without visiting the site.');
+                $('#sub-btn')
+                    .text(on ? 'Unsubscribe' : 'Subscribe')
+                    .toggleClass('sub-btn-outline', on)
+                    .toggleClass('sub-btn-primary', !on);
+                $('#newsletters').prop('hidden', !on);
+                $('#locked').prop('hidden', on);
+            }
+
+            $('#sub-form').on('submit', function (e) {
+                e.preventDefault();
+                var $btn = $('#sub-btn').prop('disabled', true);
+                $('#sub-error').prop('hidden', true);
+
+                $.post(this.action, $(this).serialize())
+                    .done(function (res) {
+                        render(res.subscribed);
+                        if (res.subscribed) load(); else $list.empty();
+                    })
+                    .fail(function () { $('#sub-error').prop('hidden', false); })
+                    .always(function () { $btn.prop('disabled', false); });
+            });
+        });
+    </script>
+}

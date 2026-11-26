@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
+using System.Security.Claims;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 [Authorize(Roles = "Member")]
 public class BookmarkController(DB db) : Controller
@@ -13,15 +15,24 @@ public class BookmarkController(DB db) : Controller
         .First();
 
     // collection
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(string? q)
     {
-        int uid = CurrentUserId;
-
         var list = await db.Bookmarks
-            .Where(b => b.Member.UserId == uid)
+            .Where(b => b.Member.UserId == CurrentUserId)
             .Include(b => b.Article)
-            .OrderByDescending(b => b.BookmarkId)
-            .ToListAsync();
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(q))
+        {
+            var s = q.Trim();
+            query = query.Where(b => b.Article.Title.Contains(s));
+        }
+
+        var list = await query
+        .OrderByDescending(b => b.BookmarkId)
+        .ToListAsync();
+
+        ViewBag.Q = q;
         return View(list);
     }
 

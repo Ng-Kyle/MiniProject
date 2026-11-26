@@ -1,0 +1,86 @@
+﻿@model List<Article>
+@{
+    ViewData["Title"] = "Schedule Articles";
+}
+
+<div class="cat-container sub-page">
+    <h1 class="cat-title">Schedule Articles</h1>
+    <p class="sub-intro">
+        Pick the articles to feature and when to send them. All selected articles go out together in one email.
+    </p>
+
+    <form asp-controller="Subscription" asp-action="Schedule" method="post" id="create-form" class="sub-form">
+        <div class="sub-field">
+            <label for="scheduledAt">Send at</label>
+            <input type="datetime-local" id="scheduledAt" name="scheduledAt" value="@ViewBag.DefaultTime" class="sub-input" required />
+        </div>
+
+        <div class="sub-field">
+            <label for="q">Featured articles <span class="sub-count" id="count">0 selected</span></label>
+            <input type="text" id="q" class="sub-input" placeholder="Search articles..." autocomplete="off" />
+            <div class="sub-check-list" id="picker">
+                <partial name="~/Views/Admin/_AdminSubscriptionPicker.cshtml" model="Model" />
+            </div>
+            <p class="sub-error" id="pick-error" hidden>Select at least one article.</p>
+        </div>
+
+        <div class="sub-actions">
+            <button type="submit" class="sub-btn sub-btn-primary">Schedule</button>
+            <a asp-controller="Subscription" asp-action="Manage" class="sub-link">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $q = $('#q'), $picker = $('#picker'), selected = {}, timer, req;
+
+            function updateCount() {
+                $('#count').text(Object.keys(selected).length + ' selected');
+                $('#pick-error').prop('hidden', true);
+            }
+
+            function load() {
+                if (req) req.abort();
+                req = $.get('@Url.Action("Schedule", "Subscription")', { q: $q.val() })
+                    .done(function (html) {
+                        $picker.html(html);
+                        // 搜索后恢复已勾选的文章
+                        $picker.find('input.pick').each(function () {
+                            this.checked = !!selected[this.value];
+                        });
+                    })
+                    .fail(function (xhr, status) {
+                        if (status !== 'abort')
+                            $picker.html('<div class="sub-empty"><p>Could not load articles. Please try again.</p></div>');
+                    });
+            }
+
+            $q.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+
+            $picker.on('change', 'input.pick', function () {
+                if (this.checked) selected[this.value] = true;
+                else delete selected[this.value];
+                updateCount();
+            });
+
+            $('#create-form').on('submit', function (e) {
+                var $f = $(this), ids = Object.keys(selected);
+                $f.find('input.sel').remove();
+
+                if (!ids.length) {
+                    e.preventDefault();
+                    $('#pick-error').prop('hidden', false);
+                    return;
+                }
+                ids.forEach(function (id) {
+                    $('<input type="hidden" name="articleIds" class="sel">').val(id).appendTo($f);
+                });
+            });
+        });
+    </script>
+}
