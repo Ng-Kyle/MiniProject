@@ -15,24 +15,30 @@ public class BookmarkController(DB db) : Controller
         .First();
 
     // collection
-    public async Task<IActionResult> Index(string? q)
+    public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
-        var list = await db.Bookmarks
-            .Where(b => b.Member.UserId == CurrentUserId)
-            .Include(b => b.Article)
-            .AsQueryable();
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentSort"] = sortOrder;
 
-        if (!string.IsNullOrWhiteSpace(q))
+        int uid = CurrentUserId;
+
+        IQueryable<Bookmark> query = db.Bookmarks
+            .Where(b => b.Member.UserId == uid)
+            .Include(b => b.Article);
+
+        if (!string.IsNullOrWhiteSpace(searchString))
         {
-            var s = q.Trim();
+            var s = searchString.Trim();
             query = query.Where(b => b.Article.Title.Contains(s));
         }
 
-        var list = await query
-        .OrderByDescending(b => b.BookmarkId)
-        .ToListAsync();
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(b => b.Article.Title),
+            _ => query.OrderBy(b => b.Article.Title),
+        };
 
-        ViewBag.Q = q;
+        var list = await query.ToListAsync();
         return View(list);
     }
 

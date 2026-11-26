@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
 using System.Security.Claims;
@@ -13,28 +14,33 @@ public class HistoryController(DB db) : Controller
         .Where(u => u.Email == User.Identity!.Name)
         .Select(u => u.UserId)
         .First();
+    
+public async Task<IActionResult> Index(string? searchString, string? sortOrder)
+{
+    ViewData["CurrentFilter"] = searchString;
+    ViewData["CurrentSort"] = sortOrder;
 
-    // history list
-    public async Task<IActionResult> Index(string? q)
-    {
-        var list = await db.ReadingHistories
-            .Where(h => h.Member.UserId == CurrentUserId)
-            .Include(h => h.Article)
-            .AsQueryable();
+    int uid = CurrentUserId;
 
-        if (!string.IsNullOrWhiteSpace(q))
+    IQueryable<ReadingHistory> query = db.ReadingHistories
+        .Where(h => h.Member.UserId == uid)
+        .Include(h => h.Article);
+
+        if (!string.IsNullOrWhiteSpace(searchString))
         {
-            var s = q.Trim();
+            var s = searchString.Trim();
             query = query.Where(h => h.Article.Title.Contains(s));
         }
 
-        var list = await query
-            .OrderByDescending(h => h.ReadingHistoryId)
-            .ToListAsync();
+        query = sortOrder switch
+        {
+            "name_desc" => query.OrderByDescending(h => h.Article.Title),
+            _ => query.OrderBy(h => h.Article.Title),
+        };
 
-        ViewBag.Q = q;
-        return View(list);
-    }
+    var list = await query.ToListAsync();
+    return View(list);
+}
 
     [HttpPost]
     public async Task<IActionResult> Remove(int id)

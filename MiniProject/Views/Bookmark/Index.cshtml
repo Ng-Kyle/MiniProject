@@ -1,56 +1,100 @@
 ﻿@model List<Bookmark>
 
-<h2>My Collection</h2>
-
-<form asp-controller="Bookmark" asp-action="Index" method="get" id="search-form">
-    <input type="text" id="q" name="q" value="@ViewBag.Q" class="filter-input"
-           placeholder="Search collection..." autocomplete="off" />
-</form>
-
-<div id="results">
-
-@if (Model.Count == 0)
-{
-    <p>@(string.IsNullOrWhiteSpace(ViewBag.Q as string) ? "Does not have any collection." : "No matching articles found.")</p>
+@{
+    var filter = ViewData["CurrentFilter"]?.ToString();
+    var sort = ViewData["CurrentSort"]?.ToString();
 }
-else
-{
-    @foreach (var b in Model)
+<div class="cat-container">
+    <h2 class="cat-title">My Collection</h2>
+
+        <form asp-action="Index" method="get" class="compact-filter-form" id="filter-form">
+            <div class="filter-row">
+                <label class="filter-label" for="searchString">Filter By</label>
+
+                <input type="text" id="searchString" name="searchString" value="@ViewData["CurrentFilter"]"
+                    class="filter-input" placeholder="Search collection..." autocomplete="off">
+
+                <select name="sortOrder" id="sortOrder" class="filter-select">
+                    <option value="">Name (A - Z)</option>
+                    <option value="name_desc" selected="@(sort == "name_desc")">Name (Z - A)</option>
+                </select>
+
+                <button type="submit" class="filter-submit-btn">SUBMIT</button>
+                <a asp-action="Index" class="filter-clear-btn" id="clear-btn">Clear</a>
+            </div>
+        </form>
+
+    <div id="Bookmark-results">
+
+        <div class="filter-status">
+                Viewing items with Title: <strong>@(string.IsNullOrEmpty(filter) ? "All Collection" : filter)</strong>
+                (Sorted by: @(sort == "name_desc" ? "Z - A" : "A - Z"))
+            </div>
+
+            <hr class="filter-divider" />
+
+    @if (Model.Count == 0)
     {
-        <div>
-            <a asp-controller="Article" asp-action="Detail" asp-route-id="@b.Article.ArticleId">@b.Article.Title</a>
-            <form asp-controller="Bookmark" asp-action="Remove" asp-route-id="@b.BookmarkId" method="post" style="display:inline">
-                <button type="submit">Cancel</button>
-            </form>
-        </div>
+        <p>@(string.IsNullOrWhiteSpace(filter) ? "Does not have any collection." : "No matching articles found.")</p>
     }
-}
+    else
+    {
+        @foreach (var b in Model)
+        {
+            <div>
+                <a asp-controller="Article" asp-action="Detail" asp-route-id="@b.Article.ArticleId">@b.Article.Title</a>
+                <form asp-controller="Bookmark" asp-action="Remove" asp-route-id="@b.BookmarkId" method="post" style="display:inline">
+                    <button type="submit">Cancel</button>
+                </form>
+            </div>
+        }
+    }
+    </div>
 </div>
 
 @section Scripts {
     <script>
         $(function () {
-            var $q = $('#q'), $results = $('#results'), url = '@Url.Action("Index", "Bookmark")', timer, req;
+            var $form = $('#filter-form'),
+                $search = $('#searchString'),
+                $sort = $('#sortOrder'),
+                $results = $('#bookmark-results'),
+                url = '@Url.Action("Index", "Bookmark")',
+                timer, req;
 
             function load() {
+                var data = { searchString: $search.val(), sortOrder: $sort.val() };
+
                 if (req) req.abort();
-                req = $.get(url, { q: $q.val() })
+                req = $.get(url, data)
                     .done(function (html) {
-                        var $inner = $('<div>').append($.parseHTML(html)).find('#results');
-                        if ($inner.length) $results.html($inner.html());
+                        var $inner = $('<div>').append($.parseHTML(html)).find('#bookmark-results');
+                        $results.html($inner.length ? $inner.html() : html);
+                        history.replaceState(null, '', url + '?' + $.param(data));
                     })
                     .fail(function (xhr, status) {
-                        if (status !== 'abort') $results.html('<p>Could not load results. Please try again.</p>');
+                        if (status !== 'abort')
+                            $results.html('<p>Could not load results. Please try again.</p>');
                     });
             }
 
-            $q.on('input', function () {
+            $search.on('input', function () {
                 clearTimeout(timer);
                 timer = setTimeout(load, 300);
             });
 
-            $('#search-form').on('submit', function (e) {
+            $sort.on('change', load);
+
+            $form.on('submit', function (e) {
                 e.preventDefault();
+                clearTimeout(timer);
+                load();
+            });
+
+            $('#clear-btn').on('click', function (e) {
+                e.preventDefault();
+                $search.val('');
+                $sort.val('');
                 clearTimeout(timer);
                 load();
             });
