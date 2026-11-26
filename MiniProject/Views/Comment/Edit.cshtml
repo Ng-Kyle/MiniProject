@@ -1,0 +1,10 @@
+﻿@model Comment
+
+<h2>Edit Comment</h2>
+
+<form asp-action="Edit" asp-route-id="@Model.CommentId" method="post">
+    <textarea name="text" rows="4" cols="60" required>@Model.Text</textarea>
+    <br />
+    <button type="submit">Save</button>
+    <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@Model.Article.ArticleId">Cancel</a>
+</form>

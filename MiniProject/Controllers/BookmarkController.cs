@@ -1,5 +1,4 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
@@ -7,13 +6,19 @@ using MiniProject.Models;
 [Authorize(Roles = "Member")]
 public class BookmarkController(DB db) : Controller
 {
-    int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    int? _uid;
+    int CurrentUserId => _uid ??= db.Users
+        .Where(u => u.Email == User.Identity!.Name)
+        .Select(u => u.UserId)
+        .First();
 
     // collection
     public async Task<IActionResult> Index()
     {
+        int uid = CurrentUserId;
+
         var list = await db.Bookmarks
-            .Where(b => b.Member.UserId == CurrentUserId)
+            .Where(b => b.Member.UserId == uid)
             .Include(b => b.Article)
             .OrderByDescending(b => b.BookmarkId)
             .ToListAsync();
@@ -23,8 +28,9 @@ public class BookmarkController(DB db) : Controller
     // subscribe
     async Task<bool> IsSubscribed()
     {
+        int uid = CurrentUserId;
         return await db.Subscriptions
-            .AnyAsync(s => s.Member.UserId == CurrentUserId && s.IsActive);
+            .AnyAsync(s => s.Member.UserId == uid && s.IsActive);
     }
 
     public async Task<IActionResult> Details(int id)
@@ -37,6 +43,22 @@ public class BookmarkController(DB db) : Controller
         ViewBag.IsBookmarked = await db.Bookmarks
             .AnyAsync(b => b.Member.UserId == uid && b.Article.ArticleId == id);
 
+        bool exists = await db.ReadingHistories
+            .AnyAsync(h => h.Member.UserId == uid && h.Article.ArticleId == id);
+        if (!exists)
+        {
+            var member = await db.Members.FindAsync(uid);
+            db.ReadingHistories.Add(new ReadingHistory { Member = member!, Article = article });
+            await db.SaveChangesAsync();
+        }
+
+        ViewBag.Comments = await db.Comments
+             .Where(c => c.Article.ArticleId == id && c.ParentComment == null)
+             .Include(c => c.Member)
+             .Include(c => c.Replies).ThenInclude(r => r.Member)
+             .OrderByDescending(c => c.CreatedAt)
+             .ToListAsync();
+
         return View(article);
     }
 
@@ -46,7 +68,7 @@ public class BookmarkController(DB db) : Controller
         if (!await IsSubscribed())
             return Json(new { needSubscribe = true });
 
-        var uid = CurrentUserId;
+        int uid = CurrentUserId;
 
         var bm = await db.Bookmarks
             .FirstOrDefaultAsync(b => b.Member.UserId == uid && b.Article.ArticleId == articleId);
@@ -74,8 +96,10 @@ public class BookmarkController(DB db) : Controller
     [HttpPost]
     public async Task<IActionResult> Remove(int id)
     {
+        int uid = CurrentUserId;
+
         var bm = await db.Bookmarks
-            .FirstOrDefaultAsync(b => b.BookmarkId == id && b.Member.UserId == CurrentUserId);
+            .FirstOrDefaultAsync(b => b.BookmarkId == id && b.Member.UserId == uid);
         if (bm != null)
         {
             db.Bookmarks.Remove(bm);
