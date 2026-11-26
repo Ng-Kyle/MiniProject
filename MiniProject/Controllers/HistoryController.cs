@@ -14,17 +14,14 @@ public class HistoryController(DB db) : Controller
         .Where(u => u.Email == User.Identity!.Name)
         .Select(u => u.UserId)
         .First();
-    
-public async Task<IActionResult> Index(string? searchString, string? sortOrder)
-{
-    ViewData["CurrentFilter"] = searchString;
-    ViewData["CurrentSort"] = sortOrder;
 
-    int uid = CurrentUserId;
-
-    IQueryable<ReadingHistory> query = db.ReadingHistories
-        .Where(h => h.Member.UserId == uid)
-        .Include(h => h.Article);
+    // history list
+    public async Task<IActionResult> Index(string? q)
+    {
+        var list = await db.ReadingHistories
+            .Where(h => h.Member.UserId == CurrentUserId)
+            .Include(h => h.Article)
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(searchString))
         {
