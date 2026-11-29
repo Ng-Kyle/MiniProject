@@ -1,5 +1,10 @@
 ﻿@model List<ReadingHistory>
 
+@{
+    var filter = ViewData["CurrentFilter"]?.ToString();
+    var sort = ViewData["CurrentSort"]?.ToString();
+}
+
 <div class="px-8 py-6">
     <div class="mb-4 flex items-center justify-between">
         <h1 class="text-3xl font-bold">Reading History</h1>
@@ -10,9 +15,6 @@
             </form>
         }
     </div>
-
-<div class="cat-container">
-    <h2 class="cat-title">Reading History</h2>
 
     <form asp-action="Index" method="get" class="compact-filter-form" id="filter-form">
         <div class="filter-row">
