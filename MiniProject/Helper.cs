@@ -73,7 +73,7 @@ namespace MiniProject
                    == PasswordVerificationResult.Success;
         }
 
-        public void SignIn(string email, string role, bool rememberMe)
+        public void SignIn(string email, string role)
         {
             List<Claim> claims =
             [
@@ -85,14 +85,16 @@ namespace MiniProject
 
             ClaimsPrincipal principal = new(identity);
 
+            bool isAdmin = role == "Admin";
+
             AuthenticationProperties properties = new()
             {
-                IsPersistent = rememberMe,
+                IsPersistent = !isAdmin,
+                ExpiresUtc = DateTimeOffset.UtcNow.Add(isAdmin ? TimeSpan.FromSeconds(30) : TimeSpan.FromDays(7)),
             };
 
             ct.HttpContext!.SignInAsync(principal, properties);
         }
-
         public void SignOut()
         {
             ct.HttpContext!.SignOutAsync();
