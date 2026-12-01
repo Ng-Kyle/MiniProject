@@ -67,7 +67,18 @@ public class AccountController(DB db, Helper hp) : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    public IActionResult AccessDenied() => View();
+    public IActionResult AccessDenied()
+    {
+        TempData["Info"] = "You are not authorized to access that page.";
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction("Index", "Admin");
+        }
+        else
+        {
+            return RedirectToAction("Index", "Home");
+        }
+    }
 
     public IActionResult Register() => View();
 
