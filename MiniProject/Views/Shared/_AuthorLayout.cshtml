@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewBag.Title ?? "Account") - AnonNews</title>
+    <link rel="shortcut icon" href="/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/output.css" asp-append-version="true" />
+    @RenderSection("head", false)
+</head>
+<body class="flex min-h-screen flex-col justify-between bg-linear-to-b from-rose-200 to-rose-100">
+    <div class="info">@Html.Raw(TempData["Info"])</div>
+ 
+    <main class="flex flex-1 flex-col items-center justify-center gap-2 p-8">
+        <a class="flex items-center gap-2" href="/"><img class="h-16" src="/images/favicon.png" alt="AnonNews"/><h1 class="text-6xl font-semibold text-text">AnonNews</h1></a>
+        <h2 class="mb-2 text-3xl text-text-muted">@(ViewBag.Title ?? "Account")</h2>
+        <div class="w-full max-w-md overflow-hidden rounded-sm border border-rose-200 bg-bg-light shadow-md">
+            <div class="p-8">
+                <a class="mb-4 flex items-center gap-2 border-b border-rose-200 pb-2 text-xl text-rose-400 transition-colors duration-300 hover:text-rose-300" href="/">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    Back to Home
+                </a>
+                @RenderBody()
+            </div>
+            @if (IsSectionDefined("strip"))
+            {
+                <div class="bg-rose-400 px-8 py-4 font-semibold text-alt-text">@RenderSection("strip", false)</div>
+            }
+        </div>
+    </main>
+    <footer class="bg-rose-300 p-2 text-center font-bold">
+        <p class="text-text">All Rights Reserved &copy; 2026. AnonNews</p>
+    </footer>
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+    @RenderSection("Scripts", false)
+</body>
+</html>

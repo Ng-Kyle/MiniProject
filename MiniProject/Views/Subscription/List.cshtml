@@ -1,0 +1,28 @@
+﻿@model List<NewsletterRow>
+
+@if (!Model.Any())
+{
+    <div class="sub-empty">
+        <p>No featured articles found</p>
+        <p>Try adjusting your search keyword</p>
+    </div>
+}
+else
+{
+    @foreach (var issue in Model.GroupBy(r => r.Item.SentAt!.Value).OrderByDescending(g => g.Key))
+    {
+        <h2 class="sub-title">Newsletter · @issue.Key.ToString("dd MMM yyyy")</h2>
+        <div class="sub-list">
+            @foreach (var r in issue)
+            {
+                <a asp-controller="Article" asp-action="Details" asp-route-id="@r.Article.ArticleId" class="sub-item">
+                    <div>
+                        <p class="sub-item-title">@r.Article.Title</p>
+                        <p class="sub-item-meta">Published @r.Article.PublishedAt?.ToString("dd MMM yyyy")</p>
+                    </div>
+                    <span class="cat-card-link">Read</span>
+                </a>
+            }
+        </div>
+    }
+}

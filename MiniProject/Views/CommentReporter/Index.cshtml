@@ -1,0 +1,30 @@
+﻿@model List<Comment>
+
+<h2>Comments on My Articles</h2>
+
+@if (Model.Count == 0)
+{
+    <p>No comments yet.</p>
+}
+else
+{
+    <table border="1" cellpadding="6">
+        <tr>
+            <th>Article</th>
+            <th>Member</th>
+            <th>Comment</th>
+            <th>Type</th>
+            <th>Time</th>
+        </tr>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Article.Title</td>
+                <td>@c.Member.FirstName @c.Member.LastName</td>
+                <td>@c.Text</td>
+                <td>@(c.ParentCommentId == null ? "Comment" : "Reply")</td>
+                <td>@c.CreatedAt.ToString("yyyy-MM-dd HH:mm")@(c.UpdatedAt != null ? " (edited)" : "")</td>
+            </tr>
+        }
+    </table>
+}

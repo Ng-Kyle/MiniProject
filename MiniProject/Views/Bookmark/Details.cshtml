@@ -25,9 +25,13 @@
         </script>
     }
     else
-    {
-        <p><a asp-controller="Home" asp-action="Subscribe">Subscribe to bookmark this article</a></p>
-    }
+        {
+            <p>
+                <a asp-controller="Subscription" asp-action="Index">Subscribe to bookmark this article</a>
+            </p>
+        }
 }
 
 <div>@Html.Raw(Model.HTMLContent)</div>
+
+<partial name="~/Views/Comment/Comments.cshtml" model="Model" />

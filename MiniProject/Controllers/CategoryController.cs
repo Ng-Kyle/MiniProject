@@ -33,7 +33,12 @@ namespace MiniProject.Controllers
                 _ => categories.OrderBy(g => g.Name),
             };
 
-            return View(await categories.ToListAsync());
+            var list = await categories.ToListAsync();
+
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+                return PartialView("CategoryList", list);
+
+            return View(list);
         }
     }
 }

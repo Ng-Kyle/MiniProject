@@ -1,24 +1,116 @@
 ﻿@model List<ReadingHistory>
 
-<h2>Reading History</h2>
-
-@if (Model.Count == 0)
-{
-    <p>No reading history yet.</p>
+@{
+    var filter = ViewData["CurrentFilter"]?.ToString();
+    var sort = ViewData["CurrentSort"]?.ToString();
 }
-else
-{
-    <form asp-controller="History" asp-action="Clear" method="post">
-        <button type="submit">Clear all</button>
+
+<div class="px-8 py-6">
+    <div class="mb-4 flex items-center justify-between">
+        <h1 class="text-3xl font-bold">Reading History</h1>
+        @if (Model.Count > 0)
+        {
+            <form asp-action="Clear" method="post">
+                <button type="submit" class="rounded-sm border border-rose-400 px-3 py-1 hover:bg-rose-200">Clear all</button>
+            </form>
+        }
+    </div>
+
+    <form asp-action="Index" method="get" class="compact-filter-form" id="filter-form">
+        <div class="filter-row">
+            <label class="filter-label" for="searchString">Filter By</label>
+
+            <input type="text" id="searchString" name="searchString" value="@ViewData["CurrentFilter"]"
+                   class="filter-input" placeholder="Search history..." autocomplete="off">
+
+            <select name="sortOrder" id="sortOrder" class="filter-select">
+                <option value="">Name (A - Z)</option>
+                <option value="name_desc" selected="@(sort == "name_desc")">Name (Z - A)</option>
+            </select>
+
+            <button type="submit" class="filter-submit-btn">SUBMIT</button>
+            <a asp-action="Index" class="filter-clear-btn" id="clear-btn">Clear</a>
+        </div>
     </form>
 
-    @foreach (var h in Model)
-    {
-        <div>
-            <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@h.Article.ArticleId">@h.Article.Title</a>
-            <form asp-controller="History" asp-action="Remove" asp-route-id="@h.ReadingHistoryId" method="post" style="display:inline">
-                <button type="submit">Remove</button>
-            </form>
+    <div id="history-results">
+
+        <div class="filter-status">
+            Viewing items with Title: <strong>@(string.IsNullOrEmpty(filter) ? "All History" : filter)</strong>
+            (Sorted by: @(sort == "name_desc" ? "Z - A" : "A - Z"))
         </div>
-    }
+
+        <hr class="filter-divider" />
+
+        @if (Model.Count == 0)
+        {
+            <p>@(string.IsNullOrWhiteSpace(filter) ? "No reading history yet." : "No matching articles found. Try adjusting your search keyword.")</p>
+        }
+        else
+        {
+            <form asp-controller="History" asp-action="Clear" method="post">
+                <button type="submit">Clear all</button>
+            </form>
+
+            @foreach (var h in Model)
+            {
+                <div>
+                    <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@h.Article.ArticleId">@h.Article.Title</a>
+                    <form asp-controller="History" asp-action="Remove" asp-route-id="@h.ReadingHistoryId" method="post" style="display:inline">
+                        <button type="submit">Remove</button>
+                    </form>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $form = $('#filter-form'),
+                $search = $('#searchString'),
+                $sort = $('#sortOrder'),
+                $results = $('#history-results'),
+                url = '@Url.Action("Index", "History")',
+                timer, req;
+
+            function load() {
+                var data = { searchString: $search.val(), sortOrder: $sort.val() };
+
+                if (req) req.abort();
+                req = $.get(url, data)
+                    .done(function (html) {
+                        var $inner = $('<div>').append($.parseHTML(html)).find('#history-results');
+                        $results.html($inner.length ? $inner.html() : html);
+                        history.replaceState(null, '', url + '?' + $.param(data));
+                    })
+                    .fail(function (xhr, status) {
+                        if (status !== 'abort')
+                            $results.html('<p>Could not load results. Please try again.</p>');
+                    });
+            }
+
+            $search.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+
+            $sort.on('change', load);
+
+            $form.on('submit', function (e) {
+                e.preventDefault();
+                clearTimeout(timer);
+                load();
+            });
+
+            $('#clear-btn').on('click', function (e) {
+                e.preventDefault();
+                $search.val('');
+                $sort.val('');
+                clearTimeout(timer);
+                load();
+            });
+        });
+    </script>
 }

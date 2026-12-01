@@ -1,73 +1,108 @@
 ﻿@model MiniProject.Models.RegisterVM
 @{
-    ViewBag.Title = "Account | Register";
+    Layout = "_AuthorLayout";
+    ViewBag.Title = "Register";
 }
 
-<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<form method="post" class="auth-page">
+    <div class="auth-error" asp-validation-summary="ModelOnly"></div>
 
-<div class="account-box">
-    <h2>Register Account</h2>
-
-    <form method="post" class="form">
-        <div asp-validation-summary="ModelOnly"></div>
-
-        <label asp-for="FirstName">First Name</label>
-        <div>
-            <input asp-for="FirstName" autofocus autocomplete="off" />
-            <span asp-validation-for="FirstName"></span>
+    <div class="auth-field">
+        <div class="auth-box">
+            <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
+            </svg>
+            <input class="auth-input" asp-for="FirstName" placeholder="First Name" autofocus autocomplete="off" />
         </div>
-        <span></span>
+        <span class="auth-error" asp-validation-for="FirstName"></span>
+    </div>
 
-        <label asp-for="LastName">Last Name</label>
-        <div>
-            <input asp-for="LastName" autocomplete="off" />
-            <span asp-validation-for="LastName"></span>
+    <div class="auth-field">
+        <div class="auth-box">
+            <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
+            </svg>
+            <input class="auth-input" asp-for="LastName" placeholder="Last Name" autocomplete="off" />
         </div>
-        <span></span>
+        <span class="auth-error" asp-validation-for="LastName"></span>
+    </div>
 
-        <label asp-for="Email">Email</label>
-        <div>
-            <input asp-for="Email" autocomplete="off" />
-            <span id="email-status" style="font-weight: bold; font-size: 0.85rem; margin-left: 8px;"></span>
-            <span asp-validation-for="Email"></span>
+    <div class="auth-field">
+        <div class="auth-box">
+            <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z" />
+            </svg>
+            <input class="auth-input" asp-for="Email" placeholder="Email" autocomplete="off" />
         </div>
-        <span></span>
+        <span class="auth-error" asp-validation-for="Email"></span>
+    </div>
 
-        <label asp-for="Password"></label>
-        <div>
-            <div class="password-box">
-                <input asp-for="Password" />
-            </div>
-            <span asp-validation-for="Password"></span>
+    <div class="auth-field">
+        <div class="auth-box">
+            <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
+            </svg>
+            <input class="auth-input auth-input-password" asp-for="Password" placeholder="Password" autocomplete="new-password" />
+            <button type="button" title="Show / hide password" class="auth-eye">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+            </button>
         </div>
-        <span></span>
+        <span class="auth-error" asp-validation-for="Password"></span>
+    </div>
 
-        <label asp-for="Confirm"></label>
-        <div>
-            <div class="password-box">
-                <input asp-for="Confirm" />
-            </div>
-            <span asp-validation-for="Confirm"></span>
+    <div class="auth-field">
+        <div class="auth-box">
+            <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
+            </svg>
+         
+            <input class="auth-input auth-input-password" asp-for="Confirm" placeholder="Confirm Password" autocomplete="new-password" />
+            <button type="button" title="Show / hide password" class="auth-eye">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+            </button>
         </div>
-        <span></span>
+        <span class="auth-error" asp-validation-for="Confirm"></span>
+    </div>
 
-        <div>
-            <div class="g-recaptcha" data-sitekey="6Lft27EtAAAAABmWjglFkMYispzyUeK4eR0ln9kJ"></div>
-        </div>
+    <div class="auth-captcha">
+        <div class="g-recaptcha" data-sitekey="6Lft27EtAAAAABmWjglFkMYispzyUeK4eR0ln9kJ"></div>
+    </div>
 
-        <section>
-            <button>Register</button>
-            <button type="reset">Reset</button>
-        </section>
-    </form>
+    <div class="auth-actions">
+        <button class="auth-button">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM3 20a6 6 0 0 1 12 0v1H3v-1z" />
+            </svg>
+            Register
+        </button>
+    </div>
+</form>
 
-    <p>
-        Already have an account? <a href="/Account/Login">Login here</a>
-    </p>
-</div>
+@section strip {
+    <a class="flex items-center gap-2 hover:underline" href="/Account/Login">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Already have an account? Login here
+    </a>
+}
 
 @section foot {
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <script>
+        document.querySelectorAll('.auth-eye').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = btn.previousElementSibling;
+                input.type = input.type === 'password' ? 'text' : 'password';
+            });
+        });
+
         const emailInput = document.getElementById('Email');
         const emailStatus = document.getElementById('email-status');
         let debounceTimer;
