@@ -502,3 +502,199 @@
 .sub-page .sub-check:hover {
     background: var(--primary);
 }
+
+/* Auth pages haiufewaef*/
+.auth-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.auth-page .auth-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.auth-page .auth-box {
+    position: relative;
+}
+
+.auth-page .auth-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: translateY(-50%);
+    color: var(--color-text-muted);
+}
+
+.auth-page .auth-input {
+    width: 100%;
+    padding: 0.5rem 1rem 0.5rem 2.5rem;
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    background: var(--color-bg-light);
+    color: var(--color-text);
+}
+
+    .auth-page .auth-input:focus {
+        outline: none;
+        border-color: var(--primary-dark);
+    }
+
+.auth-page .auth-input-password {
+    padding-right: 3rem;
+}
+
+.auth-page .auth-eye {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    color: var(--color-text-muted);
+    transition: color 0.2s;
+}
+
+    .auth-page .auth-eye:hover {
+        color: var(--primary-dark);
+    }
+
+.auth-page .auth-error {
+    font-size: 0.875rem;
+    color: red;
+}
+
+.auth-page .auth-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.auth-page .auth-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.5rem;
+    border: 0;
+    border-radius: 4px;
+    background: var(--primary-dark);
+    color: var(--color-text);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .auth-page .auth-button:hover {
+        background: var(--primary);
+    }
+
+.auth-page .auth-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--primary);
+    color: var(--color-text-muted);
+    font-weight: 700;
+    transition: color 0.2s;
+}
+
+.auth-page .auth-link:hover {
+    color: var(--primary-dark);
+}
+
+.auth-page .auth-status {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.auth-page .auth-captcha {
+    display: flex;
+    justify-content: center;
+}
+
+/* Profile_page efuhewufhwidfuefisufehisuehfsihufsiehufiesf*/
+.profile-page {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 36rem;
+}
+
+.profile-page .profile-title {
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.profile-page .profile-card {
+    display: flex;
+    flex-direction: column;
+    background: var(--color-bg-light);
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+}
+
+.profile-page .profile-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--primary);
+}
+
+    .profile-page .profile-row:last-child {
+        border-bottom: 0;
+    }
+
+.profile-page .profile-label {
+    font-weight: 700;
+    color: var(--color-text-muted);
+}
+
+.profile-page .profile-value {
+    font-weight: 700;
+    color: var(--color-text);
+}
+
+.profile-page .profile-badge {
+    padding: 0.05rem 0.5rem;
+    border-radius: 4px;
+    background: var(--primary);
+    color: var(--color-text);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.profile-page .profile-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.profile-page .profile-button {
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--primary-dark);
+    border-radius: 4px;
+    background: var(--color-bg-light);
+    color: var(--color-text);
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .profile-page .profile-button:hover {
+        background: var(--primary);
+    }
+
+.profile-page .profile-button-primary {
+    background: var(--primary-dark);
+}
+
+    .profile-page .profile-button-primary:hover {
+        background: var(--primary);
+    }

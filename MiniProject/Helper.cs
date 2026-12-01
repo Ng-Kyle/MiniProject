@@ -90,7 +90,7 @@ namespace MiniProject
             AuthenticationProperties properties = new()
             {
                 IsPersistent = !isAdmin,
-                ExpiresUtc = DateTimeOffset.UtcNow.Add(isAdmin ? TimeSpan.FromSeconds(30) : TimeSpan.FromDays(7)),
+                ExpiresUtc = DateTimeOffset.UtcNow.Add(isAdmin ? TimeSpan.FromMinutes(5) : TimeSpan.FromDays(7)),
             };
 
             ct.HttpContext!.SignInAsync(principal, properties);
