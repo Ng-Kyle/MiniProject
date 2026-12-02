@@ -1,12 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace MiniProject.Controllers
+namespace MiniProject.Controllers;
+
+public class ArticleController : Controller
 {
-    public class ArticleController : Controller
+    public IActionResult Index()
     {
-        public IActionResult Index()
-        {
-            return View();
-        }
+        return View();
+    }
+
+    public IActionResult Create()
+    {
+        return View();
     }
 }
