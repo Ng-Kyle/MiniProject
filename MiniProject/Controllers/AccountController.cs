@@ -33,6 +33,10 @@ public class AccountController(DB db, Helper hp) : Controller
         {
             ModelState.AddModelError("", "Login credentials do not match.");
         }
+        else if (u is Member { IsBlocked: true })
+        {
+            ModelState.AddModelError("", "Your account has been blocked. Please contact an administrator.");
+        }
 
         if (ModelState.IsValid)
         {

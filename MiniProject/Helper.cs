@@ -1,7 +1,10 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using Ganss.Xss;
+using HtmlAgilityPack;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
+using Microsoft.IdentityModel.Tokens;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 using System.Drawing;
@@ -178,6 +181,46 @@ namespace MiniProject
             if (reverse) list.Reverse();
 
             return new SelectList(list);
+        }
+
+        public bool HasMeaningfulContent(string html)
+        {
+            var doc = new HtmlDocument();
+            doc.LoadHtml(html);
+
+            string text = HtmlEntity.DeEntitize(doc.DocumentNode.InnerText);
+
+            return !string.IsNullOrWhiteSpace(text);
+        }
+
+        public string SanitizeHTML(string html) 
+        {
+            var sanitizer = new HtmlSanitizer();
+
+            sanitizer.AllowedTags.Clear();
+            sanitizer.AllowedTags.UnionWith(new[]
+            {
+                "p", "br",
+                "h1", "h2", "h3",
+                "strong", "b",
+                "em", "i",
+                "u", "s",
+                "ol", "ul", "li",
+                "blockquote",
+                "a"
+            });
+            sanitizer.AllowedAttributes.Clear();
+
+            sanitizer.AllowedAttributes.Add("href");
+
+            sanitizer.AllowedSchemes.Clear();
+
+            sanitizer.AllowedSchemes.UnionWith(new[]
+            {
+                "http", "https", "mailto"
+            });
+
+            return sanitizer.Sanitize(html);
         }
     }
 }

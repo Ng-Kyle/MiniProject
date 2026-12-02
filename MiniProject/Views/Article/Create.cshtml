@@ -1,43 +1,76 @@
 ﻿@{
     Layout = "_AdminLayout";
 }
-<section class="flex flex-1 flex-col">
-    <div class="flex gap-2 py-4">
-        <a asp-controller="Article" asp-action="Index" class="text-rose-400 underline">Article</a>
-        <p>>></p>
-        <p class="font-bold text-text">Create Article</p>
-    </div>
-    <h2 class="py-2 text-5xl font-bold text-text">Create Article</h2>
-    <div class="flex flex-1">
+@model ArticleCreateVM
+<form asp-controller="Article" asp-action="Create" enctype="multipart/form-data" class="flex flex-1 flex-col">
+    <div asp-validation-summary="ModelOnly"></div>
         <section class="flex flex-1 flex-col">
-            <form class="max-w-full py-4">
-                <input class="h-8 w-full border-2 border-bg-dark bg-bg-light p-2" placeholder="Title..." type="text" />
-            </form>
-            <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-            <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-            <div id="editor" class="flex-1 bg-bg-light">
+            <div class="flex gap-2 py-2">
+                <a asp-controller="Article" asp-action="Index" class="text-rose-400 underline">Article</a>
+                <p>>></p>
+                <p class="font-bold text-text">Create Article</p>
             </div>
-        </section>
-        <section class="flex flex-col">
-            <h3>Publish</h3>
-            <p>Status:</p>
-            <form>
-                <label>Category:</label>
-                <select>
-                    <option value="">--Select One--</option>
-                </select>
-                <label>Cover Photo:</label>
-                <label>
-                    <input accept="image/jpeg,image/png" hidden />
-                </label>
-                <button>Save Draft</button>
-                <button>Publish Article</button>
-            </form>
-        </section>
-    </div>
-</section>
+            <h2 class="py-4 text-5xl font-bold text-text">Create Article</h2>
+            <div class="flex flex-1">
+                <section class="flex flex-1 flex-col pr-4">
+                    <div class="max-w-full pb-4">
+                        <input asp-for="Title" class="h-8 w-full border-2 border-bg-dark bg-bg-light p-2" placeholder="Title..." type="text" />
+                        <span asp-validation-for="Title"></span>
+                    </div>
+                    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+                    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+                    <div id="editor" class="flex-1 bg-bg-light">
+                    </div>
+                    <input type="hidden" asp-for="HTMLContent"/>
+                    <span asp-validation-for="HTMLContent"></span>
+                </section>
+                <section class="flex max-h-max min-w-64 flex-col gap-2 rounded-sm border border-bg-dark bg-bg-light p-4">
+                    <h3 class="text-2xl font-bold text-text">Publish</h3>
+                    <div class="flex justify-between">
+                        <p class="text-text-muted">Status:</p>
+                        <p class="font-bold text-text">Draft</p>
+                    </div>
+                    <div class="flex flex-col gap-4">
+                        <div class="flex flex-col gap-2">
+                            <div class="flex items-center justify-between">
+                                <label class="text-text-muted">Category:</label>
+                                <select asp-for="Category" class="rounded-md border border-bg-dark bg-bg px-2 py-0.5" asp-items="ViewBag.CategoryList">
+                                    <option value="">Select One</option>
+                                </select>
+                            </div>
+                            <span asp-validation-for="Category"></span>
+                            <label class="text-text-muted">Cover Photo:</label>
+                            <label class="upload size-64 cursor-pointer border border-bg-dark">
+                                <img class="size-full object-contain" src="/images/photo.jpg"/>
+                                <input asp-for="CoverImage" accept="image/jpeg,image/png" type="file" hidden />
+                            </label>    
+                            <span asp-validation-for="CoverImage"></span>
+                        </div>
+                        <div class="flex justify-between">
+                            <button name="btnAction" value="Draft" class="rounded-md bg-rose-200 p-2 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Save Draft</button>
+                            <button name="btnAction" value="Published" class="rounded-md bg-rose-200 p-2 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Publish Article</button>
+                        </div>
+                    </div>
+                </section>
+            </div>
+    </section>
+</form>
 <script>
-  const quill = new Quill('#editor', {
-    theme: 'snow'
-  });
+    const quill = new Quill('#editor', {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ header: [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                ['link', 'blockquote'],
+                ['clean']
+            ]
+        }
+    });
+    const form = document.querySelector('form');
+
+    form.addEventListener('submit', function () {
+        document.querySelector('#HTMLContent').value = quill.root.innerHTML;
+    });
 </script>

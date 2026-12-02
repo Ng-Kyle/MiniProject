@@ -1,13 +1,14 @@
 global using MiniProject;
 global using MiniProject.Models;
-using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddSqlServer<DB>($@"
     Data Source=(LocalDB)\MSSQLLocalDB;
-    Initial Catalog=MiniProjectDB;
     AttachDbFilename={builder.Environment.ContentRootPath}\DB.mdf;
 ");
 
@@ -16,10 +17,27 @@ builder.Services.AddAuthentication().AddCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
     options.Cookie.HttpOnly = true;
-    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     options.Cookie.SameSite = SameSiteMode.Lax;
+
     options.SlidingExpiration = true;
+
+    options.Events.OnValidatePrincipal = async context =>
+    {
+        var email = context.Principal?.Identity?.Name;
+        var role = context.Principal?.FindFirstValue(ClaimTypes.Role);
+
+        var db = context.HttpContext.RequestServices.GetRequiredService<DB>();
+        var user = await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email);
+
+        if (user == null || user.Role != role || user is Member { IsBlocked: true })
+        {
+            context.RejectPrincipal();
+            await context.HttpContext.SignOutAsync();
+        }
+    };
 });
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSession();
