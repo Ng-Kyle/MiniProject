@@ -3,11 +3,21 @@
 <hr />
 <h3>Comments</h3>
 
-<form asp-controller="Comment" asp-action="Add" method="post">
-    <input type="hidden" name="articleId" value="@Model.ArticleId" />
-    <textarea name="text" rows="3" required></textarea>
-    <button type="submit">Post</button>
-</form>
+@if (ViewBag.IsSubscribed == true)
+{
+    <form asp-controller="Comment" asp-action="Add" method="post">
+        <input type="hidden" name="articleId" value="@Model.ArticleId" />
+        <textarea name="text" rows="3" required></textarea>
+        <button type="submit">Post</button>
+    </form>
+}
+else
+{
+    <p>
+        <a class="underline hover:text-rose-400" asp-controller="Subscription" asp-action="Index">Subscribe</a>
+        to write comments.
+    </p>
+}
 
 @foreach (var c in (List<Comment>)ViewBag.Comments)
 {
@@ -16,19 +26,25 @@
         <small>@c.CreatedAt.ToString("yyyy-MM-dd HH:mm")@(c.UpdatedAt != null ? " (edited)" : "")</small>
         <p>@c.Text</p>
 
-        <details>
-            <summary>Reply</summary>
-            <form asp-controller="Comment" asp-action="Add" method="post">
-                <input type="hidden" name="articleId" value="@Model.ArticleId" />
-                <input type="hidden" name="parentId" value="@c.CommentId" />
-                <textarea name="text" rows="2" required></textarea>
-                <button type="submit">Send</button>
-            </form>
-        </details>
+        @if (ViewBag.IsSubscribed == true)
+        {
+            <details>
+                <summary>Reply</summary>
+                <form asp-controller="Comment" asp-action="Add" method="post">
+                    <input type="hidden" name="articleId" value="@Model.ArticleId" />
+                    <input type="hidden" name="parentId" value="@c.CommentId" />
+                    <textarea name="text" rows="2" required></textarea>
+                    <button type="submit">Send</button>
+                </form>
+            </details>
+        }
 
         @if (c.Member.Email == User.Identity!.Name)
         {
-            <a asp-controller="Comment" asp-action="Edit" asp-route-id="@c.CommentId">Edit</a>
+            @if (ViewBag.IsSubscribed == true)
+            {
+                <a asp-controller="Comment" asp-action="Edit" asp-route-id="@c.CommentId">Edit</a>
+            }
             <form asp-controller="Comment" asp-action="Delete" asp-route-id="@c.CommentId" method="post" style="display:inline">
                 <button type="submit">Delete</button>
             </form>
@@ -38,22 +54,29 @@
         {
             <div style="margin-left:32px; margin-top:8px">
                 <b>@r.Member.FirstName @r.Member.LastName</b>
-                <small>@r.CreatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                <small>@r.CreatedAt.ToString("yyyy-MM-dd HH:mm")@(r.UpdatedAt != null ? " (edited)" : "")</small>
                 <p>@r.Text</p>
 
-                <details>
-                    <summary>Reply</summary>
-                    <form asp-controller="Comment" asp-action="Add" method="post">
-                        <input type="hidden" name="articleId" value="@Model.ArticleId" />
-                        <input type="hidden" name="parentId" value="@r.CommentId" />
-                        <textarea name="text" rows="2" required></textarea>
-                        <button type="submit">Send</button>
-                    </form>
-                </details>
+                @if (ViewBag.IsSubscribed == true)
+                {
+                    <details>
+                        <summary>Reply</summary>
+                        <form asp-controller="Comment" asp-action="Add" method="post">
+                            <input type="hidden" name="articleId" value="@Model.ArticleId" />
+                            <input type="hidden" name="parentId" value="@r.CommentId" />
+                            <textarea name="text" rows="2" required></textarea>
+                            <button type="submit">Send</button>
+                        </form>
+                    </details>
+                }
 
                 @if (r.Member.Email == User.Identity!.Name)
                 {
-                    <form asp-controller="Comment" asp-action="Delete" asp-route-id="@r.CommentId" method="post">
+                    @if (ViewBag.IsSubscribed == true)
+                    {
+                        <a asp-controller="Comment" asp-action="Edit" asp-route-id="@r.CommentId">Edit</a>
+                    }
+                    <form asp-controller="Comment" asp-action="Delete" asp-route-id="@r.CommentId" method="post" style="display:inline">
                         <button type="submit">Delete</button>
                     </form>
                 }

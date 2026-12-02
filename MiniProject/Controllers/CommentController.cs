@@ -12,9 +12,22 @@ public class CommentController(DB db) : Controller
         .Select(u => u.UserId)
         .First();
 
+    async Task<bool> IsSubscribed()
+    {
+        int uid = CurrentUserId;
+        return await db.Subscriptions
+            .AnyAsync(s => s.Member.UserId == uid && s.IsActive);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Add(int articleId, string text, int? parentId)
     {
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to write comments.";
+            return RedirectToAction("Details", "Bookmark", new { id = articleId });
+        }
+
         if (string.IsNullOrWhiteSpace(text))
             return RedirectToAction("Details", "Bookmark", new { id = articleId });
 
@@ -51,6 +64,12 @@ public class CommentController(DB db) : Controller
 
     public async Task<IActionResult> Edit(int id)
     {
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to edit comments.";
+            return RedirectToAction("Index", "Home");
+        }
+
         int uid = CurrentUserId;
 
         var c = await db.Comments
@@ -65,6 +84,12 @@ public class CommentController(DB db) : Controller
     [HttpPost]
     public async Task<IActionResult> Edit(int id, string text)
     {
+        if (!await IsSubscribed())
+        {
+            TempData["Info"] = "Please subscribe to edit comments.";
+            return RedirectToAction("Index", "Home");
+        }
+
         int uid = CurrentUserId;
 
         var c = await db.Comments

@@ -1,0 +1,23 @@
+﻿@model string
+@{
+    ViewData["Title"] = Model;
+}
+
+<div class="cat-container sub-page">
+    <h1 class="cat-title">@Model</h1>
+
+    <div class="sub-box">
+        <div>
+            <p class="sub-status">You are not subscribed</p>
+            <p class="sub-text">@ViewBag.Message</p>
+        </div>
+        <div class="sub-actions">
+            <a asp-controller="Subscription" asp-action="Index" class="sub-btn sub-btn-primary">Subscribe</a>
+            <a asp-controller="Home" asp-action="Index" class="sub-btn sub-btn-outline">Cancel</a>
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(ViewBag.EmptyText as string))
+    {
+        <p class="sub-text" style="text-align:center; margin-top:4rem;">@ViewBag.EmptyText</p>
+    }
+</div>
