@@ -1,0 +1,56 @@
+﻿@model MiniProject.Models.UpdateProfileVM
+@{
+Layout = "_MemberLayout";
+ViewBag.Title = "Account | Update Profile";
+}
+
+<div class="profile-page">
+<h2 class="profile-title">Profile<span class="profile-subtitle">&raquo; Update Profile</span></h2>
+
+<div>
+<partial name="_ProfileLayout" />
+
+<div class="profile-body">
+    <form method="post" class="auth-page profile-form">
+        <div class="auth-error" asp-validation-summary="ModelOnly"></div>
+
+        <div class="auth-field">
+            <label class="auth-label">Email</label>
+            <div class="auth-box">
+                <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 0 0 2.22 0L21 8M5 19h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2z" />
+                </svg>
+                <input class="auth-input" value="@Model.Email" disabled />
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" asp-for="FirstName">First Name</label>
+            <div class="auth-box">
+                <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
+                </svg>
+                <input class="auth-input" asp-for="FirstName" placeholder="First Name" autocomplete="off" autofocus />
+            </div>
+            <span class="auth-error" asp-validation-for="FirstName"></span>
+        </div>
+
+        <div class="auth-field">
+            <label class="auth-label" asp-for="LastName">Last Name</label>
+            <div class="auth-box">
+                <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 14a7 7 0 0 0-7 7h14a7 7 0 0 0-7-7z" />
+                </svg>
+                <input class="auth-input" asp-for="LastName" placeholder="Last Name" autocomplete="off" />
+            </div>
+            <span class="auth-error" asp-validation-for="LastName"></span>
+        </div>
+
+        <div class="auth-actions">
+            <a class="profile-button" href="/Account/Profile">Cancel</a>
+            <button class="auth-button">Save</button>
+        </div>
+    </form>
+</div>
+</div>
+</div>
