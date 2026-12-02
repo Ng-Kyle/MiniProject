@@ -30,7 +30,6 @@
     h1,h2,h3,h4,h5,h6{
         color:var(--color-text)
     }
-
     /* Pager ---------------------------------------------------------------------- */
 
     .pagination a,
@@ -132,7 +131,6 @@
     .field-validation-error,
     .validation-summary-errors {
         color: red;
-        padding-left: 1rem;
     }
 }
 

@@ -118,3 +118,15 @@ public class RegisterAdminVM
     [Required(ErrorMessage = "Your passwords do not match."), Compare("Password", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
     public string ConfirmPassword { get; set; } = null!;
 }
+
+public class ArticleCreateVM
+{
+    [Required, StringLength(255)]
+    public string Title { get; set; }
+    [Required]
+    public string HTMLContent { get; set; }
+    [Required]
+    public int Category { get; set; }
+    [Required]
+    public IFormFile CoverImage { get; set; }
+}

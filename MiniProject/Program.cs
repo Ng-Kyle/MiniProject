@@ -7,7 +7,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddSqlServer<DB>($@"
     Data Source=(LocalDB)\MSSQLLocalDB;
-    Initial Catalog=MiniProjectDB;
     AttachDbFilename={builder.Environment.ContentRootPath}\DB.mdf;
 ");
 
