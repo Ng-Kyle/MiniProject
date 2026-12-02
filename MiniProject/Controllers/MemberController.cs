@@ -7,12 +7,15 @@ using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
+[Authorize(Roles = "Admin")]
 public class MemberController(DB db, Helper hp) : Controller
 {
     public IActionResult Management(string? name, string? sort, string? direction, int page = 1)
     {
         ViewBag.Name = name = name?.Trim() ?? "";
-        var searched = db.Members.Include(m => m.FirstName.Contains(name) || m.LastName.Contains(name) || m.Email.Contains(name));
+        var searched = db.Members.Include(m => m.FirstName.Contains(name) || 
+                                               m.LastName.Contains(name) || 
+                                               m.Email.Contains(name));
 
         ViewBag.Sort = sort;
         ViewBag.Direction = direction;

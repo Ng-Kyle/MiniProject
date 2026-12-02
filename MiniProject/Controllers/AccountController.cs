@@ -15,6 +15,11 @@ public class AccountController(DB db, Helper hp) : Controller
 
     public IActionResult Login(string? returnURL)
     {
+        if (!string.IsNullOrEmpty(returnURL))
+        {
+            TempData["Info"] = "Your session has expired or you are not logged in. Please login again.";
+        }
+
         ViewBag.ReturnURL = returnURL;
         return View();
     }
@@ -32,8 +37,7 @@ public class AccountController(DB db, Helper hp) : Controller
         if (ModelState.IsValid)
         {
             TempData["Info"] = "Login successfully.";
-            bool isPersistent = u!.Role == "Member" && vm.RememberMe;
-            hp.SignIn(u!.Email, u.Role, vm.RememberMe);
+            hp.SignIn(u!.Email, u.Role);
 
             if (!string.IsNullOrEmpty(returnURL) && Url.IsLocalUrl(returnURL))
             {
@@ -63,7 +67,18 @@ public class AccountController(DB db, Helper hp) : Controller
         return RedirectToAction("Index", "Home");
     }
 
-    public IActionResult AccessDenied() => View();
+    public IActionResult AccessDenied()
+    {
+        TempData["Info"] = "You are not authorized to access that page.";
+        if (User.IsInRole("Admin"))
+        {
+            return RedirectToAction("Index", "Admin");
+        }
+        else
+        {
+            return RedirectToAction("Index", "Home");
+        }
+    }
 
     public IActionResult Register() => View();
 
