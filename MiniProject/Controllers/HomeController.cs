@@ -6,6 +6,16 @@ namespace MiniProject.Controllers
     {
         public IActionResult Index()
         {
+            if (User.IsInRole("Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
+            if (User.IsInRole("Reporter"))
+            {
+                return RedirectToAction("Index", "Article");
+            }
+
             return View();
         }
     }
