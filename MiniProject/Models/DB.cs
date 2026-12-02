@@ -33,6 +33,7 @@ public class User
     public string Email { get; set; }
     public string PasswordHash { get; set; }
     public string Role => GetType().Name;
+
 }
 
 public class Member : User 
@@ -41,7 +42,11 @@ public class Member : User
     public List<Comment> Comments { get; set; } = [];
     public List<Bookmark> Bookmark { get; set; } = [];
     public List<ReadingHistory> ReadingHistory { get; set; } = [];
+    public bool IsBlocked { get; set; }
 }
+
+public class SudoAdmin : User { }
+
 public class Admin : User { }
 public class Reporter : User 
 {
@@ -90,7 +95,7 @@ public class Article
     public Reporter Reporter { get; set; }
     public List<Bookmark> Bookmarks { get; set; } = [];
     public List<ReadingHistory> ReadingHistory { get; set; } = [];
-    public List<Genre> Genres { get; set; } = [];
+    public Genre Genre { get; set; }
     public List<ArticleImage> ArticleImages { get; set; } = [];
     public List<Comment> Comments { get; set; } = [];
 }
