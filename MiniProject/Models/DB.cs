@@ -44,6 +44,9 @@ public class Member : User
     public List<ReadingHistory> ReadingHistory { get; set; } = [];
     public bool IsBlocked { get; set; }
 }
+
+public class SudoAdmin : User { }
+
 public class Admin : User { }
 public class Reporter : User 
 {
