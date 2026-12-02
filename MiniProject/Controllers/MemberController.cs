@@ -1,80 +1,96 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
-using MiniProject.Models;
+using System.Net;
 using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
 [Authorize(Roles = "Admin")]
-public class MemberController(DB db, Helper hp) : Controller
+public class MemberController(DB db) : Controller
 {
-    public IActionResult Management(string? name, string? sort, string? direction, int page = 1)
+public IActionResult Management(string? name, string? sort, string? direction, int page = 1)
+{
+    ViewBag.Name = name = name?.Trim() ?? "";
+    ViewBag.Sort = sort;
+    ViewBag.Direction = direction;
+
+    var searched = db.Members.Where(m => m.FirstName.Contains(name) ||
+                                            m.LastName.Contains(name) ||
+                                            m.Email.Contains(name));
+
+    bool desc = direction == "des";
+
+    IOrderedQueryable<Member> sorted = sort switch
     {
-        ViewBag.Name = name = name?.Trim() ?? "";
-        var searched = db.Members.Include(m => m.FirstName.Contains(name) || 
-                                               m.LastName.Contains(name) || 
-                                               m.Email.Contains(name));
+        "FirstName" => desc ? searched.OrderByDescending(m => m.FirstName) : searched.OrderBy(m => m.FirstName),
+        "Email" => desc ? searched.OrderByDescending(m => m.Email) : searched.OrderBy(m => m.Email),
+        "Status" => desc ? searched.OrderByDescending(m => m.IsBlocked) : searched.OrderBy(m => m.IsBlocked),
+        _ => desc ? searched.OrderByDescending(m => m.LastName) : searched.OrderBy(m => m.LastName),
+    };
 
-        ViewBag.Sort = sort;
-        ViewBag.Direction = direction;
-
-        Func<Member, object> fSort = sort switch
-        {
-            "FirstName" => member => member.FirstName,
-            "LastName" => member => member.LastName,
-            "Email" => member => member.Email,
-            _ => member => member.LastName
-        };
-        var sorted = direction == "des" ? searched.OrderByDescending(fSort) : searched.OrderBy(fSort);
-
-        if (page < 1)
-        {
-            return RedirectToAction(null, new { name, sort, direction, page = 1 });
-        }
-
-        var a = sorted.ToPagedList(page, 10);
-        if (page > a.PageCount && a.PageCount > 0)
-        {
-            return RedirectToAction(null, new { name, sort, direction, page = a.PageCount });
-        }
-        if (Request.IsAjax())
-        {
-            return PartialView("AdminMemberTable", a);
-        }
-        return View(a);
+    if (page < 1)
+    {
+        return RedirectToAction(null, new { name, sort, direction, page = 1 });
     }
 
-    public IActionResult ManagementDetails(int userId)
+    var model = sorted.ToPagedList(page, 10);
+
+    if (page > model.PageCount && model.PageCount > 0)
     {
-        var user = db.Members.FirstOrDefault(m => m.UserId == userId);
-        if (user == null)
-        {
-            return RedirectToAction("Management");
-        }
-        return View(user);
+        return RedirectToAction(null, new { name, sort, direction, page = model.PageCount });
     }
 
-    private int GetCurrentUserId()
+    return View(model);
+}
+
+public IActionResult ManagementDetails(int userId)
+{
+    var member = db.Members.FirstOrDefault(m => m.UserId == userId);
+    if (member == null)
     {
-        var idClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (int.TryParse(idClaim, out int id))
-        {
-            return id;
-        }
-
-        var identifier = User.Identity?.Name;
-        if (!string.IsNullOrEmpty(identifier))
-        {
-            var member = db.Members.FirstOrDefault(m => m.Email == identifier);
-            if (member != null)
-            {
-                return member.UserId;
-            }
-        }
-
-        return 0;
+        TempData["Info"] = "Member not found.";
+        return RedirectToAction(nameof(Management));
     }
 
+    return View(member);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public IActionResult Block(int userId, bool details = false)
+{
+    return SetBlocked(userId, true, details);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public IActionResult Unblock(int userId, bool details = false)
+{
+    return SetBlocked(userId, false, details);
+}
+
+private IActionResult SetBlocked(int userId, bool blocked, bool details)
+{
+    var member = db.Members.FirstOrDefault(m => m.UserId == userId);
+    if (member == null)
+    {
+        TempData["Info"] = "Member not found.";
+        return RedirectToAction(nameof(Management));
+    }
+
+    member.IsBlocked = blocked;
+    db.SaveChanges();
+
+    string fullName = WebUtility.HtmlEncode($"{member.FirstName} {member.LastName}");
+    TempData["Info"] = blocked
+        ? $"Member '{fullName}' has been blocked."
+        : $"Member '{fullName}' has been unblocked.";
+
+    if (details)
+    {
+        return RedirectToAction(nameof(ManagementDetails), new { userId });
+    }
+
+    return RedirectToAction(nameof(Management));
+}
 }
