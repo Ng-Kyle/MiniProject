@@ -32,6 +32,7 @@ public class User
     [MaxLength(255)]
     public string Email { get; set; }
     public string PasswordHash { get; set; }
+    public bool IsBlocked { get; set; }
     public string Role => GetType().Name;
 
 }
@@ -42,7 +43,6 @@ public class Member : User
     public List<Comment> Comments { get; set; } = [];
     public List<Bookmark> Bookmark { get; set; } = [];
     public List<ReadingHistory> ReadingHistory { get; set; } = [];
-    public bool IsBlocked { get; set; }
 }
 
 public class SudoAdmin : User { }
