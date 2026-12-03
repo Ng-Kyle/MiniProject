@@ -1,0 +1,30 @@
+﻿@model GenreForm
+@{
+    var isEdit = Model.GenreId != 0;
+    var title = isEdit ? "Edit Category" : "Add Category";
+    ViewData["Title"] = title;
+    Layout = "_AdminLayout";
+}
+
+<div class="nl-page">
+    <div class="nl-crumb">
+        <a asp-controller="Category" asp-action="Manage">Category</a> &gt;&gt; @title
+    </div>
+    <h1 class="nl-title">@title</h1>
+
+    <form asp-controller="Category" asp-action="@(isEdit ? "Edit" : "Create")" method="post" class="nl-card">
+        <div asp-validation-summary="ModelOnly"></div>
+        <input type="hidden" asp-for="GenreId" />
+
+        <div class="nl-field">
+            <label asp-for="Name">Name</label>
+            <input asp-for="Name" class="nl-input" placeholder="e.g. Politics" autocomplete="off" />
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <div class="nl-actions">
+            <button type="submit" class="nl-btn nl-btn-primary">Save</button>
+            <a asp-controller="Category" asp-action="Manage" class="nl-btn nl-btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>

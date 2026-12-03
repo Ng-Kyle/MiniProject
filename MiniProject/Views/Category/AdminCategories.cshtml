@@ -1,0 +1,105 @@
+﻿@model List<GenreRow>
+@{
+    ViewData["Title"] = "Categories";
+    Layout = "_AdminLayout";
+    var sort = (string?)ViewBag.Sort;
+    var type = (string?)ViewBag.Type;
+    var usage = (string?)ViewBag.Usage;
+}
+
+<div class="nl-page">
+    <div class="nl-crumb">
+        <a asp-controller="Category" asp-action="Manage">Category</a> &gt;&gt; All Categories
+    </div>
+    <h1 class="nl-title">Categories</h1>
+    <p class="nl-intro">
+        Categories added here appear in Create Article and on the public Category page.
+    </p>
+
+    <div class="nl-card">
+        <div class="nl-toolbar" style="flex-wrap: wrap; gap: 12px; align-items: flex-end;">
+            <div class="nl-field">
+                <label for="q">Search</label>
+                <input type="text" id="q" class="nl-input" placeholder="Search category..."
+                       value="@ViewBag.Q" autocomplete="off" />
+            </div>
+
+            <div class="nl-field">
+                <label for="sort">Sort By</label>
+                <select id="sort" class="nl-input">
+                    <option value="">ID (Low - High)</option>
+                    <option value="id_desc" selected="@(sort == "id_desc")">ID (High - Low)</option>
+                    <option value="name_asc" selected="@(sort == "name_asc")">Name (A - Z)</option>
+                    <option value="name_desc" selected="@(sort == "name_desc")">Name (Z - A)</option>
+                    <option value="articles_desc" selected="@(sort == "articles_desc")">Articles (Most)</option>
+                    <option value="articles_asc" selected="@(sort == "articles_asc")">Articles (Least)</option>
+                </select>
+            </div>
+
+            <div class="nl-field">
+                <label for="type">Type</label>
+                <select id="type" class="nl-input">
+                    <option value="">All</option>
+                    <option value="default" selected="@(type == "default")">Default</option>
+                    <option value="custom" selected="@(type == "custom")">Custom</option>
+                </select>
+            </div>
+
+            <div class="nl-field">
+                <label for="usage">Usage</label>
+                <select id="usage" class="nl-input">
+                    <option value="">All</option>
+                    <option value="used" selected="@(usage == "used")">With articles</option>
+                    <option value="unused" selected="@(usage == "unused")">No articles</option>
+                </select>
+            </div>
+
+            <button type="button" id="clear" class="nl-btn nl-btn-outline">Clear</button>
+            <a asp-controller="Category" asp-action="Create" class="nl-btn nl-btn-primary" style="margin-left: auto;">Add Category</a>
+        </div>
+
+        <div id="list">
+            <partial name="AdminCategoryList" model="Model" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $q = $('#q'), $sort = $('#sort'), $type = $('#type'), $usage = $('#usage'),
+                $list = $('#list'), timer, req;
+
+            function load() {
+                if (req) req.abort();
+                req = $.get('@Url.Action("Manage", "Category")', {
+                    q: $q.val(),
+                    sort: $sort.val(),
+                    type: $type.val(),
+                    usage: $usage.val()
+                })
+                .done(function (html) { $list.html(html); })
+                .fail(function (xhr, status) {
+                    if (status !== 'abort')
+                        $list.html('<div class="nl-empty"><p>Could not load categories. Please try again.</p></div>');
+                });
+            }
+
+            $q.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+
+            $sort.add($type).add($usage).on('change', load);
+
+            $('#clear').on('click', function () {
+                $q.val('');
+                $sort.val('');
+                $type.val('');
+                $usage.val('');
+                clearTimeout(timer);
+                load();
+            });
+        });
+    </script>
+}

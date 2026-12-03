@@ -1,0 +1,44 @@
+﻿@model IEnumerable<ArticleCard>
+
+@{
+    var categoryName = ViewData["CategoryName"]?.ToString();
+    var q = ViewData["Q"]?.ToString();
+    var sort = ViewData["CurrentSort"]?.ToString();
+}
+
+<div class="filter-status">
+    Showing <strong>@Model.Count()</strong> article(s)
+    @if (!string.IsNullOrEmpty(categoryName))
+    {
+        <text>in <strong>@categoryName</strong></text>
+    }
+    @if (!string.IsNullOrEmpty(q))
+    {
+        <text>matching "<strong>@q</strong>"</text>
+    }
+    (Sorted by: @(sort == "name_desc" ? "Z - A" : "A - Z"))
+</div>
+
+<hr class="filter-divider" />
+
+<div class="cat-grid">
+    @foreach (var a in Model)
+    {
+        <div class="cat-card">
+            <div class="cat-card-body">
+                <h2 class="cat-card-title">@a.Title</h2>
+                <a asp-controller="Article" asp-action="Details" asp-route-id="@a.ArticleId" class="cat-card-link">Read Article &rarr;</a>
+            </div>
+        </div>
+    }
+</div>
+
+@if (!Model.Any())
+{
+    <div class="cat-empty-state" style="text-align: center;">
+        <h3>No articles found</h3>
+        <p style="margin-top: 5px;">
+            @(string.IsNullOrEmpty(q) ? "There are no articles in this category yet." : "Try adjusting your search keyword.")
+        </p>
+    </div>
+}
