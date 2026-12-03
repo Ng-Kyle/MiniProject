@@ -1,0 +1,102 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<MiniProject.Models.Reporter>
+@{
+    Layout = "_AdminLayout";
+    ViewBag.Title = "Reporter Management";
+
+    string name = ViewBag.Name as string ?? "";
+    string sort = ViewBag.Sort as string ?? "";
+    string direction = ViewBag.Direction as string ?? "";
+
+    var columns = new[]
+    {
+        (Key: "FirstName", Label: "First Name"),
+        (Key: "LastName", Label: "Last Name"),
+        (Key: "Email", Label: "Email"),
+        (Key: "Status", Label: "Status"),
+    };
+}
+
+<div class="member-page">
+    <div class="member-header">
+        <h2 class="member-title">Reporter List</h2>
+        <a class="member-button" asp-action="Register">+ Register Reporter</a>
+    </div>
+
+    <form method="get" asp-action="Management" class="member-search">
+        <input type="hidden" name="sort" value="@sort" />
+        <input type="hidden" name="direction" value="@direction" />
+        <input class="member-input" type="search" name="name" value="@name" placeholder="Search by name or email" autocomplete="off" autofocus />
+        <button class="member-button">Search</button>
+        @if (name != "")
+        {
+            <a class="member-link" asp-action="Management">Clear</a>
+        }
+    </form>
+
+    <div class="member-card">
+        <table class="member-table">
+            <thead>
+                <tr>
+                    @foreach (var c in columns)
+                    {
+                        string next = sort == c.Key && direction != "des" ? "des" : "asc";
+                        string arrow = sort == c.Key ? (direction == "des" ? " ▼" : " ▲") : "";
+                        <th>
+                            <a asp-action="Management" asp-route-name="@name" asp-route-sort="@c.Key" asp-route-direction="@next">@c.Label@arrow</a>
+                        </th>
+                    }
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count > 0)
+                {
+                    @foreach (var r in Model)
+                    {
+                        bool blocked = r.IsBlocked;
+                        string action = blocked ? "Unblock" : "Block";
+                        string confirmText = blocked ? "Unblock this reporter?" : "Block this reporter? They will no longer be able to log in.";
+
+                        <tr>
+                            <td>@r.FirstName</td>
+                            <td>@r.LastName</td>
+                            <td>@r.Email</td>
+                            <td>
+                                @if (blocked)
+                                {
+                                    <span class="member-badge member-badge-blocked">Blocked</span>
+                                }
+                                else
+                                {
+                                    <span class="member-badge">Active</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="member-actions">
+                                    <a class="member-button member-button-outline" asp-action="ManagementDetails" asp-route-userId="@r.UserId">Details</a>
+                                    <form method="post" asp-action="@action" asp-route-userId="@r.UserId" onsubmit="return confirm('@confirmText')">
+                                        <button class="member-button @(blocked ? "" : "member-button-danger")">@action</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td class="member-empty" colspan="5">There were no reporters found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="member-info">
+        @Model.Count of @Model.TotalItemCount record(s) | Page @Model.PageNumber of @Model.PageCount
+    </p>
+
+    @Html.PagedListPager(Model, p => Url.Action("Management", new { name, sort, direction, page = p }), PagedListRenderOptions.ClassicPlusFirstAndLast)
+</div>

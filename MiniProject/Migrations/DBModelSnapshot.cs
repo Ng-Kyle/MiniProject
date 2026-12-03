@@ -51,7 +51,7 @@ namespace MiniProject.Migrations
 
                     b.HasKey("AdvertisementId");
 
-                    b.ToTable("Advertisements");
+                    b.ToTable("Advertisements", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.Article", b =>
@@ -95,7 +95,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("ReporterUserId");
 
-                    b.ToTable("Articles");
+                    b.ToTable("Articles", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.ArticleImage", b =>
@@ -117,7 +117,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("ArticleId");
 
-                    b.ToTable("ArticleImages");
+                    b.ToTable("ArticleImages", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.Bookmark", b =>
@@ -140,7 +140,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("MemberUserId");
 
-                    b.ToTable("Bookmarks");
+                    b.ToTable("Bookmarks", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.Comment", b =>
@@ -157,13 +157,10 @@ namespace MiniProject.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("MemberUserId")
+                    b.Property<int>("MemberUserId")
                         .HasColumnType("int");
 
                     b.Property<int?>("ParentCommentId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("ReporterUserId")
                         .HasColumnType("int");
 
                     b.Property<string>("Text")
@@ -181,9 +178,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("ParentCommentId");
 
-                    b.HasIndex("ReporterUserId");
-
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.Genre", b =>
@@ -200,7 +195,7 @@ namespace MiniProject.Migrations
 
                     b.HasKey("GenreId");
 
-                    b.ToTable("Genres");
+                    b.ToTable("Genres", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.ReadingHistory", b =>
@@ -223,7 +218,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("MemberUserId");
 
-                    b.ToTable("ReadingHistories");
+                    b.ToTable("ReadingHistories", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.Subscription", b =>
@@ -245,7 +240,7 @@ namespace MiniProject.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Subscriptions");
+                    b.ToTable("Subscriptions", (string)null);
                 });
 
             modelBuilder.Entity("MiniProject.Models.User", b =>
@@ -271,6 +266,9 @@ namespace MiniProject.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -282,7 +280,7 @@ namespace MiniProject.Migrations
 
                     b.HasKey("UserId");
 
-                    b.ToTable("Users");
+                    b.ToTable("Users", (string)null);
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("User");
 
@@ -299,9 +297,6 @@ namespace MiniProject.Migrations
             modelBuilder.Entity("MiniProject.Models.Member", b =>
                 {
                     b.HasBaseType("MiniProject.Models.User");
-
-                    b.Property<bool>("IsBlocked")
-                        .HasColumnType("bit");
 
                     b.HasDiscriminator().HasValue("Member");
                 });
@@ -373,16 +368,12 @@ namespace MiniProject.Migrations
                     b.HasOne("MiniProject.Models.Member", "Member")
                         .WithMany("Comments")
                         .HasForeignKey("MemberUserId")
-                        .OnDelete(DeleteBehavior.NoAction);
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
 
                     b.HasOne("MiniProject.Models.Comment", "ParentComment")
                         .WithMany("Replies")
                         .HasForeignKey("ParentCommentId")
-                        .OnDelete(DeleteBehavior.NoAction);
-
-                    b.HasOne("MiniProject.Models.Reporter", "Reporter")
-                        .WithMany()
-                        .HasForeignKey("ReporterUserId")
                         .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Article");
@@ -390,8 +381,6 @@ namespace MiniProject.Migrations
                     b.Navigation("Member");
 
                     b.Navigation("ParentComment");
-
-                    b.Navigation("Reporter");
                 });
 
             modelBuilder.Entity("MiniProject.Models.ReadingHistory", b =>
