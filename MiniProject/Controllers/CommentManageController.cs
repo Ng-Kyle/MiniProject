@@ -10,6 +10,7 @@ public class CommentManageController(DB db) : Controller
     {
         var q = db.Comments
             .Include(c => c.Member)
+            .Include(c => c.Reporter)
             .Include(c => c.Article)
             .AsQueryable();
 
@@ -18,7 +19,8 @@ public class CommentManageController(DB db) : Controller
             search = search.Trim();
             q = q.Where(c => c.Text.Contains(search)
                           || c.Article.Title.Contains(search)
-                          || c.Member.Email.Contains(search));
+                          || (c.Member != null && c.Member.Email.Contains(search))
+                          || (c.Reporter != null && c.Reporter.Email.Contains(search)));
         }
 
         ViewBag.Search = search;

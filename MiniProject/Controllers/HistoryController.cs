@@ -50,6 +50,10 @@ public class HistoryController(DB db) : Controller
         };
 
         var list = await query.ToListAsync();
+
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentSort"] = sortOrder;
+
         return View(list);
 }
 

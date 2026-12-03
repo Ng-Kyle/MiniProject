@@ -22,7 +22,7 @@ else
 @foreach (var c in (List<Comment>)ViewBag.Comments)
 {
     <div style="margin-top:16px">
-        <b>@c.Member.FirstName @c.Member.LastName</b>
+        <b>@c.AuthorName()</b>@(c.IsByReporter() ? " (Reporter)" : "")
         <small>@c.CreatedAt.ToString("yyyy-MM-dd HH:mm")@(c.UpdatedAt != null ? " (edited)" : "")</small>
         <p>@c.Text</p>
 
@@ -39,7 +39,7 @@ else
             </details>
         }
 
-        @if (c.Member.Email == User.Identity!.Name)
+        @if (c.AuthorEmail() == User.Identity!.Name)
         {
             @if (ViewBag.IsSubscribed == true)
             {
@@ -53,7 +53,7 @@ else
         @foreach (var r in c.Replies.OrderBy(x => x.CreatedAt))
         {
             <div style="margin-left:32px; margin-top:8px">
-                <b>@r.Member.FirstName @r.Member.LastName</b>
+                <b>@r.AuthorName()</b>@(r.IsByReporter() ? " (Reporter)" : "")
                 <small>@r.CreatedAt.ToString("yyyy-MM-dd HH:mm")@(r.UpdatedAt != null ? " (edited)" : "")</small>
                 <p>@r.Text</p>
 
@@ -70,7 +70,7 @@ else
                     </details>
                 }
 
-                @if (r.Member.Email == User.Identity!.Name)
+                @if (r.AuthorEmail() == User.Identity!.Name)
                 {
                     @if (ViewBag.IsSubscribed == true)
                     {
