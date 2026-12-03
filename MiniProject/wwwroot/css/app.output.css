@@ -281,6 +281,7 @@
   }
   .field-validation-error, .validation-summary-errors {
     color: red;
+    padding-left: 1rem;
   }
 }
 .cat-container {
@@ -627,20 +628,6 @@
 .auth-page .auth-input-password {
   padding-right: 3rem;
 }
-.auth-page .auth-eye {
-  position: absolute;
-  top: 50%;
-  right: 0.75rem;
-  transform: translateY(-50%);
-  cursor: pointer;
-  background: none;
-  border: 0;
-  color: var(--color-text-muted);
-  transition: color 0.2s;
-}
-.auth-page .auth-eye:hover {
-  color: var(--primary-dark);
-}
 .auth-page .auth-error {
   font-size: 0.875rem;
   color: red;
@@ -794,4 +781,176 @@
 }
 .profile-page .profile-button:hover {
   background: var(--primary);
+}
+.profile-page .profile-note {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--color-bg);
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  color: var(--color-text-muted);
+}
+.profile-page .profile-note-title {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.profile-page .profile-note ul {
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+.profile-page .profile-form {
+  max-width: 28rem;
+}
+.auth-page .auth-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+.auth-page .auth-label {
+  font-weight: 700;
+  color: var(--color-text);
+}
+.auth-page .auth-input:disabled {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+.auth-page .auth-actions {
+  gap: 0.75rem;
+}
+.member-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 72rem;
+}
+.member-page .member-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+.member-page .member-search {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 32rem;
+}
+.member-page .member-input {
+  flex: 1;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  background: var(--color-bg-light);
+  color: var(--color-text);
+}
+.member-page .member-input:focus {
+  outline: none;
+  border-color: var(--primary-dark);
+}
+.member-page .member-button {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--primary-dark);
+  border-radius: 4px;
+  background: var(--primary-dark);
+  color: var(--color-text);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.member-page .member-button:hover {
+  background: var(--primary);
+}
+.member-page .member-button-outline {
+  background: var(--color-bg-light);
+}
+.member-page .member-button-danger {
+  border-color: #dc3545;
+  background: #dc3545;
+  color: #ffffff;
+}
+.member-page .member-button-danger:hover {
+  background: #b02a37;
+}
+.member-page .member-link {
+  color: var(--color-text-muted);
+  text-decoration: underline;
+}
+.member-page .member-link:hover {
+  color: var(--primary-dark);
+}
+.member-page .member-card {
+  overflow-x: auto;
+  background: var(--color-bg-light);
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+}
+.member-page .member-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.member-page .member-table th, .member-page .member-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--color-bg-dark);
+  text-align: left;
+}
+.member-page .member-table th {
+  background: var(--primary);
+}
+.member-page .member-table th a {
+  color: var(--color-text);
+  font-weight: 700;
+}
+.member-page .member-table tr:last-child td {
+  border-bottom: 0;
+}
+.member-page .member-empty {
+  padding: 2.5rem 0;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+.member-page .member-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 4px;
+  background: var(--primary);
+  color: var(--color-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.member-page .member-badge-blocked {
+  background: #f8d7da;
+  color: #842029;
+}
+.member-page .member-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.member-page .member-info {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+.member-page .member-detail {
+  max-width: 36rem;
+  padding: 0 1.25rem;
+}
+.member-page .member-detail-row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--color-bg-dark);
+}
+.member-page .member-detail-row:last-child {
+  border-bottom: 0;
+}
+.member-page .member-detail-label {
+  color: var(--color-text-muted);
+}
+.member-page .member-detail-value {
+  font-weight: 700;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
 }

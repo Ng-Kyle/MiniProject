@@ -1,0 +1,99 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<Article>
+
+@{
+    string[] fields = ["Title", "Category", "Date Published", "Date Updated", "Comments"];
+}
+
+@Html.Hidden("sort", "", new { form = "f" })
+@Html.Hidden("direction", "", new { form = "f" })
+
+<div class="overflow-hidden rounded-md border border-bg-dark">
+    <table class="w-full border-collapse bg-bg-light">
+    <thead class="bg-rose-200">
+        <tr>
+            @foreach (var f in fields)
+            {
+                string d = "asc";
+                string c = "";
+
+                if (f == ViewBag.Sort)
+                {
+                    d = ViewBag.Direction == "des" ? "asc" : "des";
+                    c = ViewBag.Direction;
+                }
+
+                <th class="px-4 py-2 text-left font-bold">
+                    <a data-ajax="true"
+                       data-ajax-update="#target"
+                       data-ajax-loading="#loader"
+                       href="?title=@ViewBag.aTitle&categoryId=@ViewBag.CategoryId&sort=@f&direction=@d" class="@c">@f</a>
+                </th>
+            }
+            <th></th>
+        </tr>
+    </thead>
+    <tbody class="divide-y divide-bg-dark">
+        @if (Model.Count() > 0)
+    {
+        @foreach (var article in Model)
+        {
+            <tr>
+                <td class="px-4 py-2 text-text-muted">@article.Title</td>
+                <td class="px-4 py-2 text-text-muted">@article.Genre.Name</td>
+                <td class="px-4 py-2 text-text-muted">@article.PublishedAt</td>
+                <td class="px-4 py-2 text-text-muted">@article.UpdatedAt</td>
+                <td class="px-4 py-2 text-text-muted">@article.Comments.Count</td>
+                <td class="px-4 py-2 text-right">
+                    <div class="flex justify-end gap-4">
+                            <a class="cursor-pointer font-semibold text-text transition-colors duration-200 hover:text-rose-300" asp-controller="Article" asp-action="Edit" asp-route-articleId="@article.ArticleId">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil inline-block align-middle" viewBox="0 0 16 16"><path d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zm1.586 3L10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"/></svg>
+                            <span class="align-middle">Edit</span>
+                        </a>
+                        <a class="cursor-pointer font-semibold text-text transition-colors duration-200 hover:text-rose-300" data-post="/Article/Delete?articleId=@article.ArticleId">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash inline-block align-middle" viewBox="0 0 16 16"><path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"/><path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"/></svg>
+                            <span class="align-middle">Delete</span>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        }
+    }
+    else
+    {
+        <tr>
+            <td class="px-4 py-2" colspan="6">There are no articles found.</td>
+        </tr>
+    }
+    </tbody>
+    
+</table>
+</div>
+
+
+<p>
+    @Model.Count() of @Model.TotalItemCount article(s) |
+    Page @Model.PageNumber of @Model.PageCount |
+</p>
+
+@{
+    var options = PagedListRenderOptions.ClassicPlusFirstAndLast;
+    options.LinkToFirstPageFormat = "First";
+    options.LinkToLastPageFormat = "Last";
+    options.LinkToPreviousPageFormat = "Previous";
+    options.LinkToNextPageFormat = "Next";
+
+    var ajaxOptions = new AjaxOptions
+    {
+        HttpMethod = "get",
+        UpdateTargetId = "target",
+        LoadingElementId = "#loader",
+    };
+}
+
+@Html.PagedListPager(
+    Model,
+    p => $"?title={ViewBag.aTitle}&categoryId={ViewBag.CategoryId}&sort={ViewBag.Sort}&direction={ViewBag.Direction}&page={p}",
+    PagedListRenderOptions.EnableUnobtrusiveAjaxReplacing(options, ajaxOptions)
+)
