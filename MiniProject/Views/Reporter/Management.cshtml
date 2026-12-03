@@ -14,7 +14,6 @@
         (Key: "FirstName", Label: "First Name"),
         (Key: "LastName", Label: "Last Name"),
         (Key: "Email", Label: "Email"),
-        (Key: "Status", Label: "Status"),
     };
 }
 
@@ -55,30 +54,13 @@
                 {
                     @foreach (var r in Model)
                     {
-                        bool blocked = r.IsBlocked;
-                        string action = blocked ? "Unblock" : "Block";
-                        string confirmText = blocked ? "Unblock this reporter?" : "Block this reporter? They will no longer be able to log in.";
-
                         <tr>
                             <td>@r.FirstName</td>
                             <td>@r.LastName</td>
                             <td>@r.Email</td>
                             <td>
-                                @if (blocked)
-                                {
-                                    <span class="member-badge member-badge-blocked">Blocked</span>
-                                }
-                                else
-                                {
-                                    <span class="member-badge">Active</span>
-                                }
-                            </td>
-                            <td>
                                 <div class="member-actions">
                                     <a class="member-button member-button-outline" asp-action="ManagementDetails" asp-route-userId="@r.UserId">Details</a>
-                                    <form method="post" asp-action="@action" asp-route-userId="@r.UserId" onsubmit="return confirm('@confirmText')">
-                                        <button class="member-button @(blocked ? "" : "member-button-danger")">@action</button>
-                                    </form>
                                 </div>
                             </td>
                         </tr>
@@ -87,7 +69,7 @@
                 else
                 {
                     <tr>
-                        <td class="member-empty" colspan="5">There were no reporters found.</td>
+                        <td class="member-empty" colspan="4">There were no reporters found.</td>
                     </tr>
                 }
             </tbody>

@@ -1,6 +1,6 @@
 ﻿@model MiniProject.Models.UpdateProfileVM
 @{
-Layout = "_MemberLayout";
+Layout = User.IsInRole("Admin") ? "_AdminLayout" : User.IsInRole("Reporter") ? "_ReporterLayout" : "_MemberLayout";
 ViewBag.Title = "Account | Update Profile";
 }
 

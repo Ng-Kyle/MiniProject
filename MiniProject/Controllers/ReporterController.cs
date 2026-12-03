@@ -25,7 +25,6 @@ public class ReporterController(DB db, Helper hp) : Controller
         {
             "FirstName" => desc ? searched.OrderByDescending(r => r.FirstName) : searched.OrderBy(r => r.FirstName),
             "Email" => desc ? searched.OrderByDescending(r => r.Email) : searched.OrderBy(r => r.Email),
-            "Status" => desc ? searched.OrderByDescending(r => r.IsBlocked) : searched.OrderBy(r => r.IsBlocked),
             _ => desc ? searched.OrderByDescending(r => r.LastName) : searched.OrderBy(r => r.LastName),
         };
 
@@ -86,45 +85,6 @@ public class ReporterController(DB db, Helper hp) : Controller
         }
 
         return View(vm);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Block(int userId, bool details = false)
-    {
-        return SetBlocked(userId, true, details);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public IActionResult Unblock(int userId, bool details = false)
-    {
-        return SetBlocked(userId, false, details);
-    }
-
-    private IActionResult SetBlocked(int userId, bool blocked, bool details)
-    {
-        var reporter = db.Users.OfType<Reporter>().FirstOrDefault(r => r.UserId == userId);
-        if (reporter == null)
-        {
-            TempData["Info"] = "Reporter not found.";
-            return RedirectToAction(nameof(Management));
-        }
-
-        reporter.IsBlocked = blocked;
-        db.SaveChanges();
-
-        string fullName = WebUtility.HtmlEncode($"{reporter.FirstName} {reporter.LastName}");
-        TempData["Info"] = blocked
-            ? $"Reporter '{fullName}' has been blocked."
-            : $"Reporter '{fullName}' has been unblocked.";
-
-        if (details)
-        {
-            return RedirectToAction(nameof(ManagementDetails), new { userId });
-        }
-
-        return RedirectToAction(nameof(Management));
     }
 
     [HttpPost]
