@@ -174,3 +174,16 @@ public class RegisterReporterVM
     [DisplayName("Confirm Password")]
     public string Confirm { get; set; }
 }
+
+
+public class ArticleVM
+{
+    public string Title { get; set; }
+    public string HTMLContent { get; set; }
+    public DateTime? UpdatedAt { get; set; }
+    public DateTime? PublishedAt { get; set; }
+    public Reporter Reporter { get; set; }
+    public Genre Genre { get; set; }
+    public List<ArticleImage> ArticleImages { get; set; } = [];
+    public List<Comment> Comments { get; set; } = [];
+}

@@ -19,18 +19,18 @@
 </head>
 <body class="flex min-h-screen flex-col justify-between">
     <div class="info">@Html.Raw(TempData["Info"])</div>
-    <header class="flex flex-col">
-        <nav class="flex items-center justify-between bg-rose-200 px-8 py-2 text-2xl font-semibold text-text">
-            <a class="flex items-center gap-2" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews"/><h1 class="text-5xl font-semibold text-text">AnonNews</h1></a>
-            <form class="max-w-md flex-1"><input class="w-full rounded-sm bg-bg-light p-2 px-4 focus:outline-2 focus:outline-offset-0 focus:outline-rose-400 focus:outline-solid" type="text" placeholder="Search for articles..."/></form>
-            <div class="flex items-center gap-4 text-xl">
+    <header class="sticky top-0 flex flex-col">
+        <nav class="grid grid-cols-3 items-center bg-rose-200 px-8 py-2 text-2xl font-semibold text-text">
+            <a class="flex items-center gap-2 justify-self-start" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews"/><h1 class="text-5xl font-semibold text-text">AnonNews</h1></a>
+            <form class="w-full max-w-md justify-self-center"><input class="w-full rounded-sm bg-bg-light p-2 px-4 focus:outline-2 focus:outline-offset-0 focus:outline-rose-400 focus:outline-solid" type="text" placeholder="Search for articles..."/></form>
+            <div class="flex items-center gap-4 justify-self-end text-xl">
                 @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member"))
                 {
                     <div class="group relative">
                         <a class="hover:text-rose-400" href="/Account/Profile">Profile</a>
                         <div class="absolute right-0 hidden w-44 flex-col bg-bg-light shadow-md group-hover:flex">
-                            <a href="/Account/Profile" class="px-4 py-3 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text">My Profile</a>
-                            <a asp-controller="Account" asp-action="Logout" class="px-4 py-3 transition-colors duration-300 hover:bg-rose-400 hover:text-alt-text">Logout</a>
+                            <a href="/Account/Profile" class="px-4 py-3 transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">My Profile</a>
+                            <a asp-controller="Account" asp-action="Logout" class="px-4 py-3 transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Logout</a>
                         </div>
                     </div>
                 }
@@ -66,12 +66,12 @@
             </div>
         </nav>
         <nav class="flex overflow-x-auto bg-bg-light px-24">
-            <a href="/" class="shrink-0 flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400
+            <a href="/" class="flex-1 shrink-0 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400
             @(currentController.Equals("Home") ? "bg-rose-400 text-alt-text font-bold" : "")">Home</a>
             @foreach (var g in genres)
             {
                 <a asp-controller="Category" asp-action="Index" asp-route-name="@g.Name"
-                   class="shrink-0 flex-1 whitespace-nowrap px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">@g.Name</a>
+                   class="flex-1 shrink-0 px-4 py-3 text-center whitespace-nowrap transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">@g.Name</a>
             }
         </nav>
     </header>

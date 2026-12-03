@@ -1,34 +1,31 @@
 ﻿@model Article
 
 @{
-    ViewData["Title"] = Model.Title;
-    var cover = Model.ArticleImages.Select(i => i.ImageLink).FirstOrDefault();
+    Layout = "_Layout";
 }
+@model ArticleVM
 
-<article class="read-page">
-    <div class="read-crumb">
-        <a asp-controller="Category" asp-action="Index" asp-route-name="@Model.Genre.Name">@Model.Genre.Name</a>
+<div class="flex flex-1 gap-4">
+    <div class="flex flex-1 flex-col py-8 pl-24">
+        <div class="flex flex-col gap-4">
+            <a class="self-start font-bold text-rose-300 hover:text-rose-400">@Model.Genre.Name.ToUpper()</a>
+            <h2 class="text-5xl font-bold text-text">@Model.Title</h2>
+            <div>
+                <p class="text-text-muted">By: @Model.Reporter.FirstName @Model.Reporter.LastName</p>
+                 <p class="text-text-muted">Published:  @Model.PublishedAt</p>
+                 <p class="text-text-muted">Last Updated: @Model.UpdatedAt</p>
     </div>
-
-    <h1 class="read-title">@Model.Title</h1>
-
-    <div class="read-meta">
-        @if (Model.PublishedAt != null)
-        {
-            <span>Published @Model.PublishedAt.Value.ToString("dd MMM yyyy | h:mm tt")</span>
-        }
-        @if (Model.UpdatedAt != null)
-        {
-            <span>Updated @Model.UpdatedAt.Value.ToString("dd MMM yyyy | h:mm tt")</span>
-        }
+            <div class="aspect-video max-h-[684px] w-full overflow-hidden">
+                <img class="size-full object-cover" src="/images/articles/@Model.ArticleImages.First().ImageLink"/>
     </div>
-
-    @if (!string.IsNullOrEmpty(cover))
-    {
-        <img class="read-cover" src="/images/articles/@cover" alt="@Model.Title" />
-    }
-
-    <div class="read-body">
+            <article class="prose max-w-none py-8 text-text">
         @Html.Raw(Model.HTMLContent)
+            </article>
+        </div>
+    </div>
+    <aside class="mt-8 mr-8 flex w-96 shrink-0 flex-col
+                  rounded-md border border-bg-dark bg-bg-light p-4">
+        <p class="text-text-muted">Sidebar placeholder</p>
+    </aside>
     </div>
 </article>
