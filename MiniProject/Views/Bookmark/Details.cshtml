@@ -2,34 +2,25 @@
 
 <h1>@Model.Title</h1>
 
-@if (User.IsInRole("Member"))
+@if (User.IsInRole("Member") && ViewBag.IsSubscribed == true)
 {
-    if (ViewBag.IsSubscribed == true)
-    {
-        <button id="bmBtn" data-id="@Model.ArticleId">
-            @(ViewBag.IsBookmarked == true ? "🌟 Collected" : "⭐ Collect")
-        </button>
+    <button id="bmBtn" data-id="@Model.ArticleId">
+        @(ViewBag.IsBookmarked == true ? "🌟 Collected" : "⭐ Collect")
+    </button>
 
-        <script>
-            document.getElementById("bmBtn").addEventListener("click", async e => {
-                const btn = e.currentTarget;
-                const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
-                const data = await res.json();
+    <script>
+        document.getElementById("bmBtn").addEventListener("click", async e => {
+            const btn = e.currentTarget;
+            const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
+            const data = await res.json();
 
-                if (data.needSubscribe) {
-                    alert("Subscribe to bookmark articles.");
-                    return;
-                }
-                btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
-            });
-        </script>
-    }
-    else
-        {
-            <p>
-                <a asp-controller="Subscription" asp-action="Index">Subscribe to bookmark this article</a>
-            </p>
-        }
+            if (data.needSubscribe) {
+                alert("Subscribe to bookmark articles.");
+                return;
+            }
+            btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
+        });
+    </script>
 }
 
 <div>@Html.Raw(Model.HTMLContent)</div>

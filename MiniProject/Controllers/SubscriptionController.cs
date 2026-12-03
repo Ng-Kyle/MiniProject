@@ -106,34 +106,31 @@ public class SubscriptionController(
     // ===================== Admin =====================
 
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Manage(string? q)
+    public async Task<IActionResult> Subscribers(string? q)
     {
-        var items = NewsletterStore.All();
-        var ids = items.Select(i => i.ArticleId).ToList();
+        var query = db.Subscriptions
+            .Include(s => s.Member)
+            .AsQueryable();
 
-        var query = db.Articles.Where(a => ids.Contains(a.ArticleId));
         if (!string.IsNullOrWhiteSpace(q))
         {
             q = q.Trim();
-            query = query.Where(a => a.Title.Contains(q));
+            query = query.Where(s => s.Member.Email.Contains(q));
         }
-        var articles = await query.ToListAsync();
 
-        var rows = (from i in items
-                    join a in articles on i.ArticleId equals a.ArticleId
-                    orderby i.ScheduledAt descending, a.Title
-                    select new NewsletterRow(a, i)).ToList();
+        var list = await query.OrderBy(s => s.Member.Email).ToListAsync();
 
-        if (IsAjax) return PartialView("~/Views/AdminSubscriptionList.cshtml", rows);
+        if (IsAjax) return PartialView("AdminSubscriberList", list);
 
         ViewBag.Q = q;
-        return View("~/Views/AdminSubscription.cshtml", rows);
+        return View("AdminSubscribers", list);
     }
 
     [Authorize(Roles = "Admin")]
-    public async Task<IActionResult> Schedule(string? q)
+    public async Task<IActionResult> Send(string? q)
     {
-        var taken = NewsletterStore.All().Select(i => i.ArticleId).ToList();
+        var items = NewsletterStore.All();
+        var taken = items.Select(i => i.ArticleId).ToList();
 
         var query = db.Articles.Where(a => a.PublishedAt != null && !taken.Contains(a.ArticleId));
         if (!string.IsNullOrWhiteSpace(q))
@@ -142,15 +139,24 @@ public class SubscriptionController(
             query = query.Where(a => a.Title.Contains(q));
         }
 
-        var list = await query
+        var picks = await query
             .OrderByDescending(a => a.PublishedAt)
             .Take(50)
             .ToListAsync();
 
-        if (IsAjax) return PartialView("~/Views/AdminSubscriptionPicker.cshtml", list);
+        if (IsAjax) return PartialView("AdminNewsletterPicker", picks);
+
+        var featured = await db.Articles
+            .Where(a => taken.Contains(a.ArticleId))
+            .ToListAsync();
+
+        var rows = (from i in items
+                    join a in featured on i.ArticleId equals a.ArticleId
+                    orderby i.ScheduledAt descending, a.Title
+                    select new NewsletterRow(a, i)).ToList();
 
         ViewBag.DefaultTime = DateTime.Now.AddMinutes(5).ToString("yyyy-MM-ddTHH:mm");
-        return View("~/Views/AdminSubscriptionSchedule.cshtml", list);
+        return View("AdminNewsletter", new NewsletterPage(picks, rows));
     }
 
     [HttpPost]
@@ -161,7 +167,7 @@ public class SubscriptionController(
         if (scheduledAt == null || articleIds.Count == 0)
         {
             TempData["Info"] = "Choose a send time and select at least one article.";
-            return RedirectToAction(nameof(Schedule));
+            return RedirectToAction(nameof(Send));
         }
 
         var valid = await db.Articles
@@ -172,7 +178,7 @@ public class SubscriptionController(
         NewsletterStore.Schedule(valid, scheduledAt.Value);
 
         TempData["Info"] = $"{valid.Count} article(s) scheduled for {scheduledAt:dd MMM yyyy, HH:mm}.";
-        return RedirectToAction(nameof(Manage));
+        return RedirectToAction(nameof(Send));
     }
 
     [HttpPost]
@@ -182,18 +188,20 @@ public class SubscriptionController(
     {
         if (NewsletterStore.Remove(id))
             TempData["Info"] = "Article removed from the newsletter.";
-        return RedirectToAction(nameof(Manage));
+        return RedirectToAction(nameof(Send));
     }
 }
 
 public class NewsletterItem
 {
     public int ArticleId { get; set; }
-    public DateTime ScheduledAt { get; set; } 
+    public DateTime ScheduledAt { get; set; }
     public DateTime? SentAt { get; set; }
 }
 
 public record NewsletterRow(Article Article, NewsletterItem Item);
+
+public record NewsletterPage(List<Article> Articles, List<NewsletterRow> Rows);
 
 public static class NewsletterStore
 {

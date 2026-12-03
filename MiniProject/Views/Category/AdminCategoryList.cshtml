@@ -1,0 +1,60 @@
+﻿@model List<GenreRow>
+
+@if (!Model.Any())
+{
+    <div class="nl-empty">
+        <p>No categories found</p>
+        <p>Try changing your search or filters, or click "Add Category" to create one</p>
+    </div>
+}
+else
+{
+    <p class="nl-intro">@Model.Count category(ies)</p>
+
+    <div class="nl-table-wrap">
+        <table class="nl-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Articles</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model)
+                {
+                    var isDefault = DefaultCategories.Names.Contains(g.Name);
+                    <tr>
+                        <td>@g.GenreId</td>
+                        <td class="nl-strong">
+                            @g.Name
+                            @if (isDefault)
+                            {
+                                <span style="margin-left:6px;padding:1px 8px;border-radius:4px;font-size:12px;font-weight:700;background:#ffc9d1;color:#9f1239;">Default</span>
+                            }
+                        </td>
+                        <td>@g.ArticleCount</td>
+                        <td>
+                            @if (isDefault)
+                            {
+                                <span>Protected</span>
+                            }
+                            else
+                            {
+                                <div class="nl-actions">
+                                    <a asp-controller="Category" asp-action="Edit" asp-route-id="@g.GenreId"
+                                       class="nl-btn nl-btn-outline">Edit</a>
+                                    <form asp-controller="Category" asp-action="Delete" asp-route-id="@g.GenreId" method="post"
+                                          onsubmit="return confirm('Delete this category?');">
+                                        <button type="submit" class="nl-btn nl-btn-outline">Delete</button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

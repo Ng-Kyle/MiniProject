@@ -24,6 +24,13 @@ public class HistoryController(DB db) : Controller
     // history list
     public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
+        if (!await IsSubscribed())
+        {
+            ViewBag.Message = "Subscribe to keep track of the articles you read.";
+            ViewBag.EmptyText = "Subscribe to view your reading history here.";
+            return View("NeedSubscribe", "Reading History");
+        }
+
         int uid = CurrentUserId;
 
         IQueryable<ReadingHistory> query = db.ReadingHistories
@@ -50,10 +57,7 @@ public class HistoryController(DB db) : Controller
     public async Task<IActionResult> Remove(int id)
     {
         if (!await IsSubscribed())
-        {
-            TempData["Info"] = "Please subscribe to use reading history.";
-            return RedirectToAction("Index", "Subscription");
-        }
+            return RedirectToAction(nameof(Index));
 
         int uid = CurrentUserId;
 
@@ -71,10 +75,7 @@ public class HistoryController(DB db) : Controller
     public async Task<IActionResult> Clear()
     {
         if (!await IsSubscribed())
-        {
-            TempData["Info"] = "Please subscribe to use reading history.";
-            return RedirectToAction("Index", "Subscription");
-        }
+            return RedirectToAction(nameof(Index));
 
         int uid = CurrentUserId;
 

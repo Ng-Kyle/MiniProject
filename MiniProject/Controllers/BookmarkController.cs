@@ -23,6 +23,17 @@ public class BookmarkController(DB db) : Controller
     // collection
     public async Task<IActionResult> Index(string? searchString, string? sortOrder)
     {
+        if (!await IsSubscribed())
+        {
+            ViewBag.Message = "Subscribe to save articles to your bookmarks.";
+            ViewBag.EmptyText = "Subscribe to view your collection here.";
+            return View("NeedSubscribe", "My Collection");
+        }
+
+        // the view reads these to keep the search box and sort dropdown filled in
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentSort"] = sortOrder;
+
         int uid = CurrentUserId;
 
         IQueryable<Bookmark> query = db.Bookmarks
@@ -47,7 +58,9 @@ public class BookmarkController(DB db) : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var article = await db.Articles.FirstOrDefaultAsync(a => a.ArticleId == id);
+        // only published articles can be opened
+        var article = await db.Articles
+            .FirstOrDefaultAsync(a => a.ArticleId == id && a.Status == "Published");
         if (article == null) return NotFound();
 
         int uid = CurrentUserId;
@@ -117,10 +130,7 @@ public class BookmarkController(DB db) : Controller
     {
         // no subscribe cannot bookmark
         if (!await IsSubscribed())
-        {
-            TempData["Info"] = "Please subscribe to use bookmarks.";
-            return RedirectToAction("Index", "Subscription");
-        }
+            return RedirectToAction(nameof(Index));
 
         int uid = CurrentUserId;
 

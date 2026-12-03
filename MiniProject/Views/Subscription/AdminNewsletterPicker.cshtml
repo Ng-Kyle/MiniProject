@@ -2,7 +2,7 @@
 
 @if (!Model.Any())
 {
-    <div class="sub-empty">
+    <div class="nl-empty">
         <p>No articles found</p>
         <p>Try adjusting your search keyword</p>
     </div>
@@ -11,7 +11,7 @@ else
 {
     @foreach (var a in Model)
     {
-        <label class="sub-check">
+        <label class="nl-check">
             <input type="checkbox" class="pick" value="@a.ArticleId" />
             <span>@a.Title <small>· @a.PublishedAt?.ToString("dd MMM yyyy")</small></span>
         </label>

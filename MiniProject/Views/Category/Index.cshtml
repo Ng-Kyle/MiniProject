@@ -1,33 +1,37 @@
-﻿@model IEnumerable<MiniProject.Models.Genre>
+﻿@model List<ArticleCard>
 
 @{
-    ViewData["Title"] = "Article Listing";
+    var categoryName = ViewData["CategoryName"]?.ToString();
+    ViewData["Title"] = string.IsNullOrEmpty(categoryName) ? "All Articles" : categoryName;
 }
 
 <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 
 <div class="cat-container">
-    <h1 class="cat-title">Article Listing</h1>
+    <h1 class="cat-title">@(string.IsNullOrEmpty(categoryName) ? "All Articles" : categoryName)</h1>
 
     <form asp-action="Index" method="get" class="compact-filter-form" id="filter-form">
+        <input type="hidden" name="name" value="@categoryName" />
         <div class="filter-row">
-            <label class="filter-label" for="searchString">Filter By</label>
-            
-            <input type="text" id="searchString" name="searchString" value="@ViewData["CurrentFilter"]" 
-                   class="filter-input" placeholder="Search category..." autocomplete="off">
-            
+            <label class="filter-label" for="q">Search</label>
+
+            <input type="text" id="q" name="q" value="@ViewData["Q"]"
+                   class="filter-input"
+                   placeholder="@(string.IsNullOrEmpty(categoryName) ? "Search articles..." : $"Search articles in {categoryName}...")"
+                   autocomplete="off">
+
             <select name="sortOrder" id="sortOrder" class="filter-select">
-                <option value="">Name (A - Z)</option>
-                <option value="name_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "name_desc")">Name (Z - A)</option>
+                <option value="">Title (A - Z)</option>
+                <option value="name_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "name_desc")">Title (Z - A)</option>
             </select>
 
             <button type="submit" class="filter-submit-btn">SUBMIT</button>
-            <a asp-action="Index" class="filter-clear-btn" id="clear-btn">Clear</a>
+            <a asp-action="Index" asp-route-name="@categoryName" class="filter-clear-btn" id="clear-btn">Clear</a>
         </div>
     </form>
 
-    <div id="category-results">
-        <partial name="CategoryList" model="Model" />
+    <div id="article-results">
+        <partial name="ArticleList" model="Model" />
     </div>
 </div>
 
@@ -35,25 +39,25 @@
     <script>
         $(function () {
             var $form = $('#filter-form'),
-                $search = $('#searchString'),
+                $search = $('#q'),
                 $sort = $('#sortOrder'),
-                $results = $('#category-results'),
+                $results = $('#article-results'),
+                categoryName = @Html.Raw(Json.Serialize(categoryName ?? "")),
                 url = '@Url.Action("Index", "Category")',
                 timer, req;
 
             function load() {
-                var data = { searchString: $search.val(), sortOrder: $sort.val() };
+                var data = { name: categoryName, q: $search.val(), sortOrder: $sort.val() };
 
                 if (req) req.abort();
                 req = $.get(url, data)
                     .done(function (html) {
-                        var $inner = $('<div>').append($.parseHTML(html)).find('#category-results');
-                        $results.html($inner.length ? $inner.html() : html);
+                        $results.html(html);
                         history.replaceState(null, '', url + '?' + $.param(data));
                     })
                     .fail(function (xhr, status) {
                         if (status !== 'abort')
-                            $results.html('<div class="cat-empty-state" style="text-align:center;"><h3>Could not load categories</h3><p style="margin-top:5px;">Please try again.</p></div>');
+                            $results.html('<div class="cat-empty-state" style="text-align:center;"><h3>Could not load articles</h3><p style="margin-top:5px;">Please try again.</p></div>');
                     });
             }
 

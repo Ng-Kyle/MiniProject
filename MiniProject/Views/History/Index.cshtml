@@ -1,13 +1,14 @@
 ﻿@model List<ReadingHistory>
 
 @{
+    Layout = "_MemberLayout";
     var filter = ViewData["CurrentFilter"]?.ToString();
     var sort = ViewData["CurrentSort"]?.ToString();
 }
 
 <div class="px-8 py-6">
     <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-3xl font-bold">Reading History</h1>
+        <h2 class="cat-title">Reading History</h2>
         @if (Model.Count > 0)
         {
             <form asp-action="Clear" method="post">
@@ -51,16 +52,6 @@
             <form asp-controller="History" asp-action="Clear" method="post">
                 <button type="submit">Clear all</button>
             </form>
-
-            @foreach (var h in Model)
-            {
-                <div>
-                    <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@h.Article.ArticleId">@h.Article.Title</a>
-                    <form asp-controller="History" asp-action="Remove" asp-route-id="@h.ReadingHistoryId" method="post" style="display:inline">
-                        <button type="submit">Remove</button>
-                    </form>
-                </div>
-            }
         }
     </div>
 </div>
