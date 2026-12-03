@@ -21,7 +21,9 @@
                    autocomplete="off">
 
             <select name="sortOrder" id="sortOrder" class="filter-select">
-                <option value="">Title (A - Z)</option>
+                <option value="">Latest</option>
+                <option value="date_asc" selected="@(ViewData["CurrentSort"]?.ToString() == "date_asc")">Oldest</option>
+                <option value="name_asc" selected="@(ViewData["CurrentSort"]?.ToString() == "name_asc")">Title (A - Z)</option>
                 <option value="name_desc" selected="@(ViewData["CurrentSort"]?.ToString() == "name_desc")">Title (Z - A)</option>
             </select>
 

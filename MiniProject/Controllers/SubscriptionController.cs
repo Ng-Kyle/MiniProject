@@ -170,6 +170,12 @@ public class SubscriptionController(
             return RedirectToAction(nameof(Send));
         }
 
+        if (scheduledAt.Value <= DateTime.Now)
+        {
+            TempData["Info"] = "Please choose a date and time in the future.";
+            return RedirectToAction(nameof(Send));
+        }
+
         var valid = await db.Articles
             .Where(a => articleIds.Contains(a.ArticleId))
             .Select(a => a.ArticleId)
