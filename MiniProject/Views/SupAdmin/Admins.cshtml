@@ -1,0 +1,89 @@
+﻿@using X.PagedList
+@using X.PagedList.Mvc.Core
+@model IPagedList<MiniProject.Models.Admin>
+@{
+    Layout = "_SupAdminLayout";
+    ViewBag.Title = "Admin Management";
+
+    string name = ViewBag.Name as string ?? "";
+    string sort = ViewBag.Sort as string ?? "";
+    string direction = ViewBag.Direction as string ?? "";
+
+    var columns = new[]
+    {
+        (Key: "FirstName", Label: "First Name"),
+        (Key: "LastName", Label: "Last Name"),
+        (Key: "Email", Label: "Email"),
+    };
+}
+
+<div class="member-page">
+    <div class="member-header">
+        <h2 class="member-title">Admin List</h2>
+        <a class="member-button" asp-action="Register">+ Register Admin</a>
+    </div>
+
+    <form method="get" asp-action="Admins" class="member-search">
+        <input type="hidden" name="sort" value="@sort" />
+        <input type="hidden" name="direction" value="@direction" />
+        <input class="member-input" type="search" name="name" value="@name" placeholder="Search by name or email" autocomplete="off" autofocus />
+        <button class="member-button">Search</button>
+        @if (name != "")
+        {
+            <a class="member-link" asp-action="Admins">Clear</a>
+        }
+    </form>
+
+    <div class="member-card">
+        <table class="member-table">
+            <thead>
+                <tr>
+                    @foreach (var c in columns)
+                    {
+                        string next = sort == c.Key && direction != "des" ? "des" : "asc";
+                        string arrow = sort == c.Key ? (direction == "des" ? " ▼" : " ▲") : "";
+                        <th>
+                            <a asp-action="Admins" asp-route-name="@name" asp-route-sort="@c.Key" asp-route-direction="@next">@c.Label@arrow</a>
+                        </th>
+                    }
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count > 0)
+                {
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>@a.FirstName</td>
+                            <td>@a.LastName</td>
+                            <td>@a.Email</td>
+                            <td>
+                                <div class="member-actions">
+                                    <form method="post" asp-action="ResetPassword" asp-route-userId="@a.UserId" onsubmit="return confirm('Email a new temporary password to this admin?')">
+                                        <button class="member-button member-button-outline">Reset Password</button>
+                                    </form>
+                                    <form method="post" asp-action="Delete" asp-route-userId="@a.UserId" onsubmit="return confirm('Delete this admin? This cannot be undone.')">
+                                        <button class="member-button member-button-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td class="member-empty" colspan="4">There were no admins found.</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="member-info">
+        @Model.Count of @Model.TotalItemCount record(s) | Page @Model.PageNumber of @Model.PageCount
+    </p>
+
+    @Html.PagedListPager(Model, p => Url.Action("Admins", new { name, sort, direction, page = p }), PagedListRenderOptions.ClassicPlusFirstAndLast)
+</div>
