@@ -22,21 +22,6 @@ namespace MiniProject.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("ArticleGenre", b =>
-                {
-                    b.Property<int>("ArticlesArticleId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("GenresGenreId")
-                        .HasColumnType("int");
-
-                    b.HasKey("ArticlesArticleId", "GenresGenreId");
-
-                    b.HasIndex("GenresGenreId");
-
-                    b.ToTable("ArticleGenre");
-                });
-
             modelBuilder.Entity("MiniProject.Models.Advertisement", b =>
                 {
                     b.Property<int>("AdvertisementId")
@@ -80,6 +65,9 @@ namespace MiniProject.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("GenreId")
+                        .HasColumnType("int");
+
                     b.Property<string>("HTMLContent")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -102,6 +90,8 @@ namespace MiniProject.Migrations
                         .HasColumnType("datetime2");
 
                     b.HasKey("ArticleId");
+
+                    b.HasIndex("GenreId");
 
                     b.HasIndex("ReporterUserId");
 
@@ -318,28 +308,21 @@ namespace MiniProject.Migrations
                     b.HasDiscriminator().HasValue("Reporter");
                 });
 
-            modelBuilder.Entity("ArticleGenre", b =>
-                {
-                    b.HasOne("MiniProject.Models.Article", null)
-                        .WithMany()
-                        .HasForeignKey("ArticlesArticleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MiniProject.Models.Genre", null)
-                        .WithMany()
-                        .HasForeignKey("GenresGenreId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("MiniProject.Models.Article", b =>
                 {
+                    b.HasOne("MiniProject.Models.Genre", "Genre")
+                        .WithMany("Articles")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("MiniProject.Models.Reporter", "Reporter")
                         .WithMany("Articles")
                         .HasForeignKey("ReporterUserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Genre");
 
                     b.Navigation("Reporter");
                 });
@@ -444,6 +427,11 @@ namespace MiniProject.Migrations
             modelBuilder.Entity("MiniProject.Models.Comment", b =>
                 {
                     b.Navigation("Replies");
+                });
+
+            modelBuilder.Entity("MiniProject.Models.Genre", b =>
+                {
+                    b.Navigation("Articles");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Member", b =>
