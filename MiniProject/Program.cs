@@ -52,4 +52,16 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapDefaultControllerRoute();
 
+using (var scope = app.Services.CreateScope())
+{
+    var seedDb = scope.ServiceProvider.GetRequiredService<DB>();
+
+    foreach (var name in DefaultCategories.Names)
+    {
+        if (!seedDb.Genres.Any(g => g.Name == name))
+            seedDb.Genres.Add(new Genre { Name = name });
+    }
+    seedDb.SaveChanges();
+}
+
 app.Run();

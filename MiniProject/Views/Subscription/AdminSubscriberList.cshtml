@@ -1,0 +1,46 @@
+﻿@model List<Subscription>
+
+@if (!Model.Any())
+{
+    <div class="nl-empty">
+        <p>No subscribers found</p>
+        <p>Try adjusting your search keyword</p>
+    </div>
+}
+else
+{
+    <p class="nl-intro">@Model.Count(s => s.IsActive) active / @Model.Count total</p>
+
+    <div class="nl-table-wrap">
+        <table class="nl-table">
+            <thead>
+                <tr>
+                    <th>Subscription ID</th>
+                    <th>User ID</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td>@s.SubscriptionId</td>
+                        <td>@s.Member.UserId</td>
+                        <td class="nl-strong">@s.Member.Email</td>
+                        <td>
+                            @if (s.IsActive)
+                            {
+                                <span class="nl-badge nl-badge-pending">Active</span>
+                            }
+                            else
+                            {
+                                <span class="nl-badge">Inactive</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,47 @@
+﻿@model List<Subscription>
+@{
+    ViewData["Title"] = "Subscribers";
+    Layout = "_AdminLayout";
+}
+
+<div class="nl-page">
+    <div class="nl-crumb">
+        <a asp-controller="Subscription" asp-action="Send">Newsletter</a> &gt;&gt; Subscribers
+    </div>
+    <h1 class="nl-title">Subscribers</h1>
+
+    <div class="nl-card">
+        <div class="nl-field">
+            <label for="q">Search</label>
+            <input type="text" id="q" class="nl-input" placeholder="Search email..."
+                   value="@ViewBag.Q" autocomplete="off" />
+        </div>
+
+        <div id="list">
+            <partial name="AdminSubscriberList" model="Model" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            var $q = $('#q'), $list = $('#list'), timer, req;
+
+            function load() {
+                if (req) req.abort();
+                req = $.get('@Url.Action("Subscribers", "Subscription")', { q: $q.val() })
+                    .done(function (html) { $list.html(html); })
+                    .fail(function (xhr, status) {
+                        if (status !== 'abort')
+                            $list.html('<div class="nl-empty"><p>Could not load subscribers. Please try again.</p></div>');
+                    });
+            }
+
+            $q.on('input', function () {
+                clearTimeout(timer);
+                timer = setTimeout(load, 300);
+            });
+        });
+    </script>
+}

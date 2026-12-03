@@ -1,6 +1,8 @@
-﻿@inject DB db
+﻿@using Microsoft.EntityFrameworkCore
+@inject DB db
 @{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var genres = db.Genres.AsNoTracking().OrderBy(g => g.Name).ToList();
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -63,17 +65,14 @@
                 }
             </div>
         </nav>
-        <nav class="flex bg-bg-light px-24">
-            <a href="/" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400
+        <nav class="flex overflow-x-auto bg-bg-light px-24">
+            <a href="/" class="shrink-0 flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400
             @(currentController.Equals("Home") ? "bg-rose-400 text-alt-text font-bold" : "")">Home</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Politics</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Business</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Technology</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Education</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Health</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">World</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Sports</a>
-            <a asp-controller="Category" asp-action="Index" class="flex-1 px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">Entertainment</a>
+            @foreach (var g in genres)
+            {
+                <a asp-controller="Category" asp-action="Index" asp-route-name="@g.Name"
+                   class="shrink-0 flex-1 whitespace-nowrap px-4 py-3 text-center transition-colors duration-300 hover:text-alt-text hover:bg-rose-400">@g.Name</a>
+            }
         </nav>
     </header>
     <main class="flex-1">@RenderBody()</main>
@@ -85,16 +84,12 @@
            </div>
            <div class="flex flex-col justify-start gap-2">
                 <h2 class="text-5xl font-bold">Categories</h2>
-                <div class="grid grid-cols-3 grid-rows-3 gap-2">
+                <div class="grid grid-cols-3 gap-2">
                     <a class="hover:text-rose-400 @(currentController.Equals("Home") ? "text-rose-400 font-semibold" : "")" href="/">Home</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Politics</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Business</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Technology</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Education</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Health</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">World</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Sports</a>
-                    <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index">Entertainment</a>
+                    @foreach (var g in genres)
+                    {
+                        <a class="hover:text-rose-400" asp-controller="Category" asp-action="Index" asp-route-name="@g.Name">@g.Name</a>
+                    }
                 </div>
            </div>
            <div class="flex flex-col justify-start gap-2">
