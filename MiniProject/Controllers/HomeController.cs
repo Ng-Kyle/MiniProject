@@ -8,12 +8,17 @@ namespace MiniProject.Controllers
         {
             if (User.IsInRole("Admin"))
             {
-                return RedirectToAction("Index", "Admin");
+                return RedirectToAction("List", "Article");
             }
 
             if (User.IsInRole("Reporter"))
             {
                 return RedirectToAction("List", "Article");
+            }
+
+            if (User.IsInRole("SupAdmin"))
+            {
+                return RedirectToAction("Admins", "SupAdmin");
             }
 
             return View();

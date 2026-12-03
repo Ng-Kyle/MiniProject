@@ -88,7 +88,7 @@ namespace MiniProject
 
             ClaimsPrincipal principal = new(identity);
 
-            bool isAdmin = role == "Admin";
+            bool isAdmin = role == "Admin" || role == "SupAdmin"; ; 
 
             AuthenticationProperties properties = new()
             {
