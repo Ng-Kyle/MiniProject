@@ -98,7 +98,9 @@
             }
 
             $when.attr('min', nowLocal());
-            $when.on('focus click', function () { $when.attr('min', nowLocal());
+            $when.on('focus click', function () {
+                $when.attr('min', nowLocal());
+            });
 
             function updateCount() {
                 $('#count').text(Object.keys(selected).length + ' selected');

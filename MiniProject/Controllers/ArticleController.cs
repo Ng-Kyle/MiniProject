@@ -13,6 +13,27 @@ public class ArticleController(DB db, Helper hp) : Controller
         return View();
     }
 
+    public IActionResult Details(int articleId)
+    {
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a => a.Reporter).FirstOrDefault(a => a.ArticleId == articleId);
+        if (article == null)
+        {
+            TempData["Info"] = "This article doesn't exist.";
+            return RedirectToAction("Index");
+        }
+        ArticleVM vm = new ArticleVM()
+        {
+            Title = article.Title,
+            HTMLContent = article.HTMLContent,
+            PublishedAt = article.PublishedAt,
+            UpdatedAt = article.UpdatedAt,
+            Genre = article.Genre,
+            Reporter = article.Reporter,
+            ArticleImages = article.ArticleImages,
+            Comments = article.Comments,
+        }; 
+        return View(vm);
+    }
     public IActionResult Create()
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
@@ -125,7 +146,7 @@ public class ArticleController(DB db, Helper hp) : Controller
             return RedirectToAction(null, new { title, sort, direction, page = 1 });
         }
 
-        var a = sorted.ToPagedList(page, 5);
+        var a = sorted.ToPagedList(page, 10);
         if (page > a.PageCount && a.PageCount > 0)
         {
             return RedirectToAction(null, new { title, sort, direction, page = a.PageCount });
@@ -315,7 +336,7 @@ public class ArticleController(DB db, Helper hp) : Controller
             return RedirectToAction(null, new { title, sort, direction, page = 1 });
         }
 
-        var a = sorted.ToPagedList(page, 5);
+        var a = sorted.ToPagedList(page, 10);
         if (page > a.PageCount && a.PageCount > 0)
         {
             return RedirectToAction(null, new { title, sort, direction, page = a.PageCount });
