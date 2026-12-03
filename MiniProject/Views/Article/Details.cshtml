@@ -1,9 +1,8 @@
-﻿@model Article
+﻿@model ArticleVM
 
 @{
     Layout = "_Layout";
 }
-@model ArticleVM
 
 <div class="flex flex-1 gap-4">
     <div class="flex flex-1 flex-col py-8 pl-24">
@@ -12,20 +11,18 @@
             <h2 class="text-5xl font-bold text-text">@Model.Title</h2>
             <div>
                 <p class="text-text-muted">By: @Model.Reporter.FirstName @Model.Reporter.LastName</p>
-                 <p class="text-text-muted">Published:  @Model.PublishedAt</p>
-                 <p class="text-text-muted">Last Updated: @Model.UpdatedAt</p>
-    </div>
+                <p class="text-text-muted">Published: @Model.PublishedAt</p>
+                <p class="text-text-muted">Last Updated: @Model.UpdatedAt</p>
+            </div>
             <div class="aspect-video max-h-[684px] w-full overflow-hidden">
-                <img class="size-full object-cover" src="/images/articles/@Model.ArticleImages.First().ImageLink"/>
-    </div>
+                <img class="size-full object-cover" src="/images/articles/@Model.ArticleImages.First().ImageLink" />
+            </div>
             <article class="prose max-w-none py-8 text-text">
-        @Html.Raw(Model.HTMLContent)
+                @Html.Raw(Model.HTMLContent)
             </article>
         </div>
     </div>
-    <aside class="mt-8 mr-8 flex w-96 shrink-0 flex-col
-                  rounded-md border border-bg-dark bg-bg-light p-4">
+    <aside class="mt-8 mr-8 flex w-96 shrink-0 flex-col rounded-md border border-bg-dark bg-bg-light p-4">
         <p class="text-text-muted">Sidebar placeholder</p>
     </aside>
-    </div>
-</article>
+</div>
