@@ -1,0 +1,34 @@
+﻿@model Article
+
+@{
+    ViewData["Title"] = Model.Title;
+    var cover = Model.ArticleImages.Select(i => i.ImageLink).FirstOrDefault();
+}
+
+<article class="read-page">
+    <div class="read-crumb">
+        <a asp-controller="Category" asp-action="Index" asp-route-name="@Model.Genre.Name">@Model.Genre.Name</a>
+    </div>
+
+    <h1 class="read-title">@Model.Title</h1>
+
+    <div class="read-meta">
+        @if (Model.PublishedAt != null)
+        {
+            <span>Published @Model.PublishedAt.Value.ToString("dd MMM yyyy | h:mm tt")</span>
+        }
+        @if (Model.UpdatedAt != null)
+        {
+            <span>Updated @Model.UpdatedAt.Value.ToString("dd MMM yyyy | h:mm tt")</span>
+        }
+    </div>
+
+    @if (!string.IsNullOrEmpty(cover))
+    {
+        <img class="read-cover" src="/images/articles/@cover" alt="@Model.Title" />
+    }
+
+    <div class="read-body">
+        @Html.Raw(Model.HTMLContent)
+    </div>
+</article>
