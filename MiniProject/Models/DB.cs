@@ -121,7 +121,9 @@ public class Comment
     public DateTime? UpdatedAt { get; set; }
     public Article Article { get; set; }
     [DeleteBehavior(DeleteBehavior.NoAction)]
-    public Member Member { get; set; }
+    public Member? Member { get; set; }
+    [DeleteBehavior(DeleteBehavior.NoAction)]
+    public Reporter? Reporter { get; set; }
     public int? ParentCommentId { get; set; }
     [DeleteBehavior(DeleteBehavior.NoAction)]
     public Comment? ParentComment { get; set; }
