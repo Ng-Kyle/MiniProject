@@ -87,7 +87,9 @@ public class BookmarkController(DB db) : Controller
         ViewBag.Comments = await db.Comments
             .Where(c => c.Article.ArticleId == id && c.ParentComment == null)
             .Include(c => c.Member)
+            .Include(c => c.Reporter)
             .Include(c => c.Replies).ThenInclude(r => r.Member)
+            .Include(c => c.Replies).ThenInclude(r => r.Reporter)
             .OrderByDescending(c => c.CreatedAt)
             .ToListAsync();
 

@@ -133,3 +133,17 @@ public class ArticleCreateVM
     [Required]
     public IFormFile CoverImage { get; set; }
 }
+
+public class ArticleEditVM
+{
+    [Required]
+    public int ArticleId { get; set; }
+    [Required, StringLength(255)]
+    public string Title { get; set; }
+    [Required]
+    public string HTMLContent { get; set; }
+    [Required]
+    public int Category { get; set; }
+    public IFormFile? CoverImage { get; set; }
+    public string? ExistingImage { get; set; }
+}
