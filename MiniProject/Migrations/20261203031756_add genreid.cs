@@ -10,8 +10,7 @@ namespace MiniProject.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "ArticleGenre");
+            migrationBuilder.Sql("IF OBJECT_ID(N'[ArticleGenre]', N'U') IS NOT NULL DROP TABLE [ArticleGenre];");
 
             migrationBuilder.AddColumn<int>(
                 name: "GenreId",

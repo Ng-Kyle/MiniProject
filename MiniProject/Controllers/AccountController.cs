@@ -184,7 +184,7 @@ public class AccountController(DB db, Helper hp) : Controller
         return View(vm);
     }
 
-    [Authorize(Roles = "Member")]
+    [Authorize(Roles = "Member, Reporter")]
     public IActionResult Profile()
     {
         var u = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);
@@ -193,10 +193,10 @@ public class AccountController(DB db, Helper hp) : Controller
         return View(u);
     }
 
-    [Authorize(Roles = "Member")]
+    [Authorize(Roles = "Member, Reporter")]
     public IActionResult UpdateProfile()
     {
-        var m = db.Members.FirstOrDefault(x => x.Email == User.Identity!.Name);
+        var m = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);
         if (m == null) return RedirectToAction("Index", "Home");
 
         var vm = new UpdateProfileVM
@@ -210,10 +210,10 @@ public class AccountController(DB db, Helper hp) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Member")]
+    [Authorize(Roles = "Member, Reporter")]
     public IActionResult UpdateProfile(UpdateProfileVM vm)
     {
-        var m = db.Members.FirstOrDefault(x => x.Email == User.Identity!.Name);
+        var m = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);
         if (m == null) return RedirectToAction("Index", "Home");
 
         if (ModelState.IsValid)

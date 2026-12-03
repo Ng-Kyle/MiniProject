@@ -22,9 +22,6 @@
 		<UpToDateCheckBuilt Include="wwwroot/css/app.css" Set="Css" />
 	</ItemGroup>
 	<ItemGroup>
-	  <Folder Include="Views\Reporter\" />
-	</ItemGroup>
-	<ItemGroup>
 	  <Folder Include="wwwroot\images\articles\" />
 	</ItemGroup>
 	<Target Name="Tailwind" BeforeTargets="Build;PrepareForPublish">

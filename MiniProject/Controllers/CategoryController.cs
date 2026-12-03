@@ -5,9 +5,10 @@ using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
 using System.Collections.Generic;
 using System;
-
+using System.Net;
 using System.Threading.Tasks;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace MiniProject.Controllers
 {
@@ -42,6 +43,8 @@ namespace MiniProject.Controllers
                 .Where(g => genreId == null || g.GenreId == genreId)
                 .SelectMany(g => g.Articles);
 
+            articles = articles.Where(a => a.Status == "Published");
+
             // Search articles
             if (!string.IsNullOrWhiteSpace(q))
             {
@@ -51,13 +54,26 @@ namespace MiniProject.Controllers
 
             articles = sortOrder switch
             {
+                "date_asc" => articles.OrderBy(a => a.PublishedAt),
+                "name_asc" => articles.OrderBy(a => a.Title),
                 "name_desc" => articles.OrderByDescending(a => a.Title),
-                _ => articles.OrderBy(a => a.Title),
+                _ => articles.OrderByDescending(a => a.PublishedAt),
             };
 
-            var list = await articles
-                .Select(a => new ArticleCard(a.ArticleId, a.Title))   // <-- change "ArticleId" if your key is named differently
+            var rows = await articles
+                .Select(a => new
+                {
+                    a.ArticleId,
+                    a.Title,
+                    a.PublishedAt,
+                    Html = a.HTMLContent.Substring(0, 1500),
+                    Image = a.ArticleImages.Select(i => i.ImageLink).FirstOrDefault()
+                })
                 .ToListAsync();
+
+            var list = rows
+                .Select(r => new ArticleCard(r.ArticleId, r.Title, r.PublishedAt, MakeExcerpt(r.Html, 180), r.Image))
+                .ToList();
 
             ViewData["CategoryName"] = name;
             ViewData["Q"] = q;
@@ -67,6 +83,18 @@ namespace MiniProject.Controllers
                 return PartialView("ArticleList", list);
 
             return View(list);
+        }
+
+        static string MakeExcerpt(string? html, int maxLength)
+        {
+            if (string.IsNullOrWhiteSpace(html)) return "";
+
+            var text = Regex.Replace(html, "<[^>]*>", " ");
+            text = Regex.Replace(text, "<[^>]*$", " ");
+            text = WebUtility.HtmlDecode(text);
+            text = Regex.Replace(text, @"\s+", " ").Trim();
+
+            return text.Length <= maxLength ? text : text[..maxLength].TrimEnd() + "...";
         }
 
         // ===================== Admin =====================
@@ -224,7 +252,7 @@ namespace MiniProject.Controllers
 }
 
 public record GenreRow(int GenreId, string Name, int ArticleCount);
-public record ArticleCard(int ArticleId, string Title);
+public record ArticleCard(int ArticleId, string Title, DateTime? PublishedAt, string Excerpt, string? ImageLink);
 
 public class GenreForm
 {

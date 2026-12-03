@@ -43,15 +43,29 @@
 
         <hr class="filter-divider" />
 
-        @if (Model.Count == 0)
+                @if (Model.Count == 0)
         {
             <p>@(string.IsNullOrWhiteSpace(filter) ? "No reading history yet." : "No matching articles found. Try adjusting your search keyword.")</p>
         }
         else
         {
-            <form asp-controller="History" asp-action="Clear" method="post">
-                <button type="submit">Clear all</button>
-            </form>
+            <div class="cat-grid">
+                @foreach (var h in Model)
+                {
+                    <div class="cat-card">
+                        <div class="cat-card-body">
+                            <h2 class="cat-card-title">@h.Article.Title</h2>
+                            <div class="flex items-center justify-between">
+                                <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@h.Article.ArticleId"
+                                   class="cat-card-link">Read Article &rarr;</a>
+                                <form asp-controller="History" asp-action="Remove" asp-route-id="@h.ReadingHistoryId" method="post">
+                                    <button type="submit" class="rounded-sm border border-rose-400 px-3 py-1 hover:bg-rose-200">Remove</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
         }
     </div>
 </div>

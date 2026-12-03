@@ -1,5 +1,5 @@
 ﻿@{
-    Layout = "_AdminLayout";
+    Layout = User.IsInRole("Reporter") ? "_ReporterLayout" : "_AdminLayout";
 }
 
 <section class="flex flex-1 flex-col">

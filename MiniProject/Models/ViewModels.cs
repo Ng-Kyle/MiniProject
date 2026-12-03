@@ -148,6 +148,34 @@ public class ArticleEditVM
     public string? ExistingImage { get; set; }
 }
 
+public class RegisterReporterVM
+{
+    [Required(ErrorMessage = "First name is required.")]
+    [StringLength(100, ErrorMessage = "First name cannot exceed 100 characters.")]
+    [DisplayName("First Name")]
+    public string FirstName { get; set; }
+
+    [Required(ErrorMessage = "Last name is required.")]
+    [StringLength(100, ErrorMessage = "Last name cannot exceed 100 characters.")]
+    [DisplayName("Last Name")]
+    public string LastName { get; set; }
+
+    [Required(ErrorMessage = "Your email is required.")]
+    [StringLength(100, ErrorMessage = "Your email cannot exceed 100 characters.")]
+    [EmailAddress(ErrorMessage = "This is not a valid email address.")]
+    public string Email { get; set; }
+
+    [Required(ErrorMessage = "Your password is required.")]
+    [StringLength(100, ErrorMessage = "Your password cannot exceed 100 characters."), DataType(DataType.Password)]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$", ErrorMessage = "Password must be at least 8 characters with a letter, a number and a symbol.")]
+    public string Password { get; set; }
+
+    [Required(ErrorMessage = "Your passwords do not match."), Compare("Password", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
+    [DisplayName("Confirm Password")]
+    public string Confirm { get; set; }
+}
+
+
 public class ArticleVM
 {
     public string Title { get; set; }

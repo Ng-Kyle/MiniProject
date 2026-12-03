@@ -4,6 +4,13 @@
     var categoryName = ViewData["CategoryName"]?.ToString();
     var q = ViewData["Q"]?.ToString();
     var sort = ViewData["CurrentSort"]?.ToString();
+    var sortLabel = sort switch
+    {
+        "date_asc" => "Oldest",
+        "name_asc" => "Title A - Z",
+        "name_desc" => "Title Z - A",
+        _ => "Latest"
+    };
 }
 
 <div class="filter-status">
@@ -16,20 +23,34 @@
     {
         <text>matching "<strong>@q</strong>"</text>
     }
-    (Sorted by: @(sort == "name_desc" ? "Z - A" : "A - Z"))
+    (Sorted by: @sortLabel)
 </div>
 
 <hr class="filter-divider" />
 
-<div class="cat-grid">
+<div class="news-list">
     @foreach (var a in Model)
     {
-        <div class="cat-card">
-            <div class="cat-card-body">
-                <h2 class="cat-card-title">@a.Title</h2>
-                <a asp-controller="Article" asp-action="Details" asp-route-articleId="@a.ArticleId" class="cat-card-link">Read Article &rarr;</a>
+        <a asp-controller="Article" asp-action="Details" asp-route-articleId="@a.ArticleId" class="news-item">
+            <div class="news-text">
+                @if (a.PublishedAt != null)
+                {
+                    <div class="news-date">@a.PublishedAt.Value.ToString("dd MMM yyyy | h:mm tt")</div>
+                }
+                <h2 class="news-title">@a.Title</h2>
+                @if (!string.IsNullOrEmpty(a.Excerpt))
+                {
+                    <p class="news-excerpt">@a.Excerpt</p>
+                }
             </div>
-        </div>
+
+            @if (!string.IsNullOrEmpty(a.ImageLink))
+            {
+                <div class="news-thumb">
+                    <img src="/images/articles/@a.ImageLink" alt="@a.Title" loading="lazy" />
+                </div>
+            }
+        </a>
     }
 </div>
 

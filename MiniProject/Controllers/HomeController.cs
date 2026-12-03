@@ -13,7 +13,7 @@ namespace MiniProject.Controllers
 
             if (User.IsInRole("Reporter"))
             {
-                return RedirectToAction("Index", "Article");
+                return RedirectToAction("List", "Article");
             }
 
             return View();
