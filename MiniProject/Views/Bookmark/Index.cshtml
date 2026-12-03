@@ -43,7 +43,7 @@
             @foreach (var b in Model)
             {
                 <div>
-                    <a asp-controller="Article" asp-action="Detail" asp-route-id="@b.Article.ArticleId">@b.Article.Title</a>
+                    <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@b.Article.ArticleId">@b.Article.Title</a>
                     <form asp-controller="Bookmark" asp-action="Remove" asp-route-id="@b.BookmarkId" method="post" style="display:inline">
                         <button type="submit">Cancel</button>
                     </form>

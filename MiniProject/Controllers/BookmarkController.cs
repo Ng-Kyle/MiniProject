@@ -30,6 +30,10 @@ public class BookmarkController(DB db) : Controller
             return View("NeedSubscribe", "My Collection");
         }
 
+        // the view reads these to keep the search box and sort dropdown filled in
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentSort"] = sortOrder;
+
         int uid = CurrentUserId;
 
         IQueryable<Bookmark> query = db.Bookmarks
@@ -54,7 +58,9 @@ public class BookmarkController(DB db) : Controller
 
     public async Task<IActionResult> Details(int id)
     {
-        var article = await db.Articles.FirstOrDefaultAsync(a => a.ArticleId == id);
+        // only published articles can be opened
+        var article = await db.Articles
+            .FirstOrDefaultAsync(a => a.ArticleId == id && a.Status == "Published");
         if (article == null) return NotFound();
 
         int uid = CurrentUserId;
