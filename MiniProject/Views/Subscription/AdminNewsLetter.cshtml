@@ -19,7 +19,9 @@
         <div class="nl-field">
             <label for="scheduledAt">Send at</label>
             <input type="datetime-local" id="scheduledAt" name="scheduledAt"
-                   value="@ViewBag.DefaultTime" class="nl-input" required />
+                   value="@ViewBag.DefaultTime"
+                   min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")"
+                   class="nl-input" required />
         </div>
 
         <div class="nl-field">
@@ -86,6 +88,18 @@
         $(function () {
             var $q = $('#q'), $picker = $('#picker'), selected = {}, timer, req;
 
+            var $when = $('#scheduledAt');
+
+            function nowLocal() {
+                var d = new Date();
+                d.setSeconds(0, 0);
+                d = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+                return d.toISOString().slice(0, 16);
+            }
+
+            $when.attr('min', nowLocal());
+            $when.on('focus click', function () { $when.attr('min', nowLocal());
+
             function updateCount() {
                 $('#count').text(Object.keys(selected).length + ' selected');
                 $('#pick-error').prop('hidden', true);
@@ -96,7 +110,6 @@
                 req = $.get('@Url.Action("Send", "Subscription")', { q: $q.val() })
                     .done(function (html) {
                         $picker.html(html);
-                        // 搜索后恢复已勾选的文章
                         $picker.find('input.pick').each(function () {
                             this.checked = !!selected[this.value];
                         });
@@ -121,6 +134,12 @@
             $('#create-form').on('submit', function (e) {
                 var $f = $(this), ids = Object.keys(selected);
                 $f.find('input.sel').remove();
+
+                if ($when.val() && $when.val() < nowLocal()) {
+                    e.preventDefault();
+                    alert('Please choose a date and time in the future.');
+                    return;
+                }
 
                 if (!ids.length) {
                     e.preventDefault();
