@@ -1,6 +1,7 @@
 ﻿@model List<Bookmark>
 
 @{
+    Layout = "_MemberLayout";
     var filter = ViewData["CurrentFilter"]?.ToString();
     var sort = ViewData["CurrentSort"]?.ToString();
 }
