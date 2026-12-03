@@ -271,6 +271,9 @@ namespace MiniProject.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("bit");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -299,9 +302,6 @@ namespace MiniProject.Migrations
             modelBuilder.Entity("MiniProject.Models.Member", b =>
                 {
                     b.HasBaseType("MiniProject.Models.User");
-
-                    b.Property<bool>("IsBlocked")
-                        .HasColumnType("bit");
 
                     b.HasDiscriminator().HasValue("Member");
                 });
