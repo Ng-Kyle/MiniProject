@@ -6,8 +6,6 @@
     <div asp-validation-summary="ModelOnly"></div>
         <section class="flex flex-1 flex-col">
             <div class="flex gap-2 py-2">
-                <a asp-controller="Article" asp-action="Index" class="text-rose-400 underline">Article</a>
-                <p>>></p>
                 <p class="font-bold text-text">Create Article</p>
             </div>
             <h2 class="py-4 text-5xl font-bold text-text">Create Article</h2>
@@ -24,7 +22,7 @@
                     <input type="hidden" asp-for="HTMLContent"/>
                     <span asp-validation-for="HTMLContent"></span>
                 </section>
-                <section class="flex max-h-max min-w-64 flex-col gap-2 rounded-sm border border-bg-dark bg-bg-light p-4">
+                <section class="sticky top-0 flex max-h-max min-w-64 flex-col gap-2 rounded-sm border border-bg-dark bg-bg-light p-4">
                     <h3 class="text-2xl font-bold text-text">Publish</h3>
                     <div class="flex justify-between">
                         <p class="text-text-muted">Status:</p>
@@ -47,8 +45,8 @@
                             <span asp-validation-for="CoverImage"></span>
                         </div>
                         <div class="flex justify-between">
-                            <button name="btnAction" value="Draft" class="rounded-md bg-rose-200 p-2 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Save Draft</button>
-                            <button name="btnAction" value="Published" class="rounded-md bg-rose-200 p-2 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Publish Article</button>
+                            <button name="btnAction" value="Draft" class="cursor-pointer rounded-md bg-rose-200 p-2 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Save Draft</button>
+                            <button name="btnAction" value="Published" class="cursor-pointer rounded-md bg-rose-200 p-2 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Publish Article</button>
                         </div>
                     </div>
                 </section>

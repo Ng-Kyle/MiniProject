@@ -1,5 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Localization;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
@@ -61,6 +64,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         if (ModelState.IsValid)
         {
             var status = btnAction;
+            
             var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
             if (reporter == null)
                 return Forbid();
@@ -69,10 +73,15 @@ public class ArticleController(DB db, Helper hp) : Controller
                 Title = vm.Title,
                 HTMLContent = vm.HTMLContent,
                 CreatedAt = DateTime.Now,
+                UpdatedAt = DateTime.Now,
                 Status = status,
                 Genre = db.Genres.First(g => g.GenreId == vm.Category),
                 Reporter = reporter
             };
+            if (status == "Published")
+            {
+                article.PublishedAt = DateTime.Now;
+            }
             var imageURL = hp.SavePhoto(vm.CoverImage, "images/articles");
             article.ArticleImages.Add(new()
             {
@@ -80,12 +89,175 @@ public class ArticleController(DB db, Helper hp) : Controller
             });
             db.Articles.Add(article);
             db.SaveChanges();
-            return RedirectToAction("Dashboard");
+            return RedirectToAction("List");
         }
         return View(vm);
     }
-    public IActionResult List()
+    public IActionResult List(string? title, string? sort, string? direction, int? CategoryId,int page = 1)
     {
-        return View();
+        ViewBag.aTitle = title = title?.Trim() ?? "";
+        var searched = db.Articles.Include(g => g.Genre).Where(a => a.Title.Contains(title));
+        if (User.IsInRole("Reporter")) 
+        {
+            searched = searched.Where(a => a.Reporter.Email == User.Identity.Name);    
+        }
+        ViewBag.Sort = sort;
+        ViewBag.Direction = direction;
+        ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
+        ViewBag.CategoryId = CategoryId;
+        
+        if(CategoryId != null)
+        {
+            searched = searched.Where(g => g.Genre.GenreId == CategoryId);
+        }
+
+        Func<Article, object> fSort = sort switch
+        {
+            "Title" => article => article.Title,
+            "Date Published" => article => article.PublishedAt,
+            "Date Updated" => article => article.UpdatedAt,
+            _ => article => article.Title
+        };
+        var sorted = direction == "des" ? searched.OrderByDescending(fSort) : searched.OrderBy(fSort);
+
+        if (page < 1)
+        {
+            return RedirectToAction(null, new { title, sort, direction, page = 1 });
+        }
+
+        var a = sorted.ToPagedList(page, 5);
+        if (page > a.PageCount && a.PageCount > 0)
+        {
+            return RedirectToAction(null, new { title, sort, direction, page = a.PageCount });
+        }
+        if (Request.IsAjax())
+        {
+            return PartialView("ArticleTable", a);
+        }
+        return View(a);
+    }
+
+    public IActionResult Edit(int articleId)
+    {
+        ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == articleId);
+        if (article == null)
+        {
+            TempData["Info"] = "No such article exists.";
+            return RedirectToAction("List");
+        }
+        ArticleEditVM vm = new()
+        {
+            ArticleId = article.ArticleId,
+            Category = article.Genre.GenreId,
+            Title = article.Title,
+            HTMLContent = article.HTMLContent,
+            ExistingImage = article.ArticleImages.First().ImageLink
+        };
+        return View(vm);
+    }
+    [HttpPost]
+    public IActionResult Edit(ArticleEditVM vm)
+    {
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == vm.ArticleId);
+        if (article == null)
+        {
+            TempData["Info"] = "No such article exists.";
+            return RedirectToAction("List");
+        }
+        var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
+        if (article.Reporter.UserId != reporter.UserId || reporter == null)
+            return Forbid();
+        vm.Title = vm.Title?.Trim();
+        ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
+        if (ModelState.IsValid(nameof(vm.Title)) && db.Articles.Any(t => t.Title.Equals(vm.Title) && t.ArticleId != article.ArticleId))
+        {
+            ModelState.AddModelError(nameof(vm.Title), "An article with the same title already exists!");
+        }
+        if (ModelState.IsValid(nameof(vm.Category)) && !db.Genres.Any(g => g.GenreId == vm.Category))
+        {
+            ModelState.AddModelError(nameof(vm.Category), "Select a valid category.");
+        }
+        if (ModelState.IsValid(nameof(vm.HTMLContent)))
+        {
+            var safeHTML = hp.SanitizeHTML(vm.HTMLContent);
+
+            if (!hp.HasMeaningfulContent(safeHTML))
+            {
+                ModelState.AddModelError(nameof(vm.HTMLContent), "Article cannot be empty.");
+            }
+            else
+            {
+                vm.HTMLContent = safeHTML;
+            }
+        }
+        if (vm.CoverImage != null)
+        {
+            var e = hp.ValidatePhoto(vm.CoverImage);
+            if (e != "")
+            {
+                ModelState.AddModelError(nameof(vm.CoverImage), e);
+            }
+        }
+        if (ModelState.IsValid)
+        {
+
+            article.Title = vm.Title;
+            article.HTMLContent = vm.HTMLContent;
+            article.UpdatedAt = DateTime.Now;
+            article.Genre = db.Genres.First(g => g.GenreId == vm.Category);
+            if (vm.CoverImage != null)
+            {
+                var oldImages = article.ArticleImages.ToList();
+
+                article.ArticleImages.Clear();
+
+                var imageURL = hp.SavePhoto(vm.CoverImage, "images/articles");
+
+                article.ArticleImages.Add(new()
+                {
+                    ImageLink = imageURL
+                });
+
+                db.SaveChanges();
+
+                foreach (var image in oldImages)
+                    hp.DeletePhoto(image.ImageLink, "images/articles");
+            }
+            else
+            {
+                db.SaveChanges();
+            }
+            TempData["Info"] = "Article has been updated.";
+            return RedirectToAction("List");
+        }
+
+        vm.ExistingImage = article.ArticleImages.First().ImageLink;
+        return View(vm);
+    }
+
+    [HttpPost]
+    public IActionResult Delete(int articleId)
+    {
+
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == articleId);
+        var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
+        
+        if (article != null)
+        {
+            if (reporter == null || article.Reporter.UserId != reporter.UserId)
+                return Forbid();
+            var images = article.ArticleImages.ToList();
+
+            db.Articles.Remove(article);
+            db.SaveChanges();
+
+            foreach (var image in images)
+                hp.DeletePhoto(image.ImageLink, "images/articles");
+            TempData["Info"] = "Article has been deleted";
+            return RedirectToAction("List");
+        }
+        TempData["Info"] = "No such article exists.";
+        return RedirectToAction("List");
     }
 }

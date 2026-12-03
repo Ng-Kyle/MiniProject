@@ -8,7 +8,7 @@ $(document).on('click', '[data-get]', e => {
 // Initiate POST request (AJAX-supported)
 $(document).on('click', '[data-post]', e => {
     e.preventDefault();
-    const url = e.target.dataset.post;
+    const url = e.currentTarget.dataset.post;
     const f = $('<form>').appendTo(document.body)[0];
     f.method = 'post';
     f.action = url || location;

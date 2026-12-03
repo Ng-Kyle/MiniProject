@@ -4,21 +4,28 @@
 
 <section class="flex flex-1 flex-col">
     <div class="flex gap-2 py-2">
-        <a asp-controller="Article" asp-action="Index" class="text-rose-400 underline">Article</a>
-        <p>>></p>
         <p class="font-bold text-text">All Articles</p>
     </div>
     <h2 class="py-4 text-5xl font-bold text-text">All Articles</h2>
-    <div class="flex flex-1">
-        <table>
-            <thead>
-                <tr>
-                    <th></th>
-                </tr>
-            </thead>
-            <tfooter>
-
-            </tfooter>
-        </table>
+    <div class="flex w-full flex-1">
+        <div class="flex w-full flex-col gap-2">
+            <form data-ajax="true"
+            data-ajax-update="#target"
+            data-ajax-loading="#loader"
+            id="f" class="flex justify-between py-4">
+                <div class="flex gap-4">
+                    @Html.TextBox("title", "",
+                                        new { @class = "border border-bg-dark rounded-sm bg-bg-light p-2 px-4", type = "search", autofocus = "", data_trim = "", placeholder = "Search Title..." })
+                    <select class="cursor-pointer rounded-md border border-bg-dark bg-bg-light p-2 px-4" name="CategoryId" asp-items="ViewBag.CategoryList">
+                        <option value="">All Categories</option>
+                    </select>
+                </div>
+                <button class="cursor-pointer rounded-md bg-rose-200 p-2 px-8 text-center font-semibold text-text transition-colors duration-200 hover:bg-rose-300">Search</button>
+            </form>
+            <hr class="border-2 border-rose-200"/>
+            <div class="flex flex-col gap-2 py-2" id="target">
+                <partial name="ArticleTable" model="Model" />
+            </div>
+        </div>
     </div>
 </section>
