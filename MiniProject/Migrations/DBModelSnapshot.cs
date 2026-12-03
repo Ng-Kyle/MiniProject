@@ -313,6 +313,13 @@ namespace MiniProject.Migrations
                     b.HasDiscriminator().HasValue("Reporter");
                 });
 
+            modelBuilder.Entity("MiniProject.Models.SupAdmin", b =>
+                {
+                    b.HasBaseType("MiniProject.Models.User");
+
+                    b.HasDiscriminator().HasValue("SupAdmin");
+                });
+
             modelBuilder.Entity("MiniProject.Models.Article", b =>
                 {
                     b.HasOne("MiniProject.Models.Genre", "Genre")

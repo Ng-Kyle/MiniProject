@@ -1,0 +1,66 @@
+﻿@inject DB db
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewBag.Title ?? "Super Admin") - AnonNews</title>
+    <link rel="shortcut icon" href="/images/favicon.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap">
+    <link rel="stylesheet" href="/css/pager.css">
+    <link rel="stylesheet" href="/css/app.css" asp-append-version="true">
+    <link rel="stylesheet" href="/css/output.css" asp-append-version="true" />
+    @RenderSection("head", false)
+</head>
+<body class="flex min-w-screen justify-between">
+    <aside class="sticky top-0 flex h-screen min-w-64 scrollbar-none flex-col justify-between gap-8 overflow-y-auto bg-rose-200 p-4 hover:scrollbar-auto">
+        <div>
+            <a class="flex items-center gap-2" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews" /><h1 class="text-5xl font-semibold text-text">AnonNews</h1></a>
+        </div>
+        <div class="flex-start flex flex-1 flex-col gap-4">
+            <div class="flex-start flex flex-col gap-2 text-text-muted">
+                <h2 class="font-semibold text-text-muted">ADMINISTRATORS</h2>
+                <div class="flex flex-col justify-around gap-1">
+                    <a asp-controller="SupAdmin" asp-action="Admins" class="flex items-center gap-4 px-4 py-2 text-xl hover:rounded-md hover:border-transparent hover:bg-rose-300 hover:text-text @(currentController == "SupAdmin" && currentAction == "Admins" ? "bg-rose-300 text-text font-bold rounded-md border-transparent" : "")">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-people" viewBox="0 0 16 16"><path d="M15 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1zm-7.978-1L7 12.996c.001-.264.167-1.03.76-1.72C8.312 10.629 9.282 10 11 10c1.717 0 2.687.63 3.24 1.276.593.69.758 1.457.76 1.72l-.008.002-.014.002zM11 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4m3-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0M6.936 9.28a6 6 0 0 0-1.23-.247A7 7 0 0 0 5 9c-4 0-5 3-5 4q0 1 1 1h4.216A2.24 2.24 0 0 1 5 13c0-1.01.377-2.042 1.09-2.904.243-.294.526-.569.846-.816M4.92 10A5.5 5.5 0 0 0 4 13H1c0-.26.164-1.03.76-1.724.545-.636 1.492-1.256 3.16-1.275ZM1.5 5.5a3 3 0 1 1 6 0 3 3 0 0 1-6 0m3-2a2 2 0 1 0 0 4 2 2 0 0 0 0-4" /></svg>
+                        Admin List
+                    </a>
+                    <a asp-controller="SupAdmin" asp-action="Register" class="flex items-center gap-4 px-4 py-2 text-xl hover:rounded-md hover:border-transparent hover:bg-rose-300 hover:text-text @(currentController == "SupAdmin" && currentAction == "Register" ? "bg-rose-300 text-text font-bold rounded-md border-transparent" : "")">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-plus-circle" viewBox="0 0 16 16"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" /><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4" /></svg>
+                        Register Admin
+                    </a>
+                </div>
+            </div>
+            <div class="flex-start flex flex-col gap-2 text-text-muted">
+                <h2 class="font-semibold text-text-muted">ACCOUNT</h2>
+                <div class="flex flex-col justify-around gap-1">
+                    <a href="/Account/Profile" class="flex items-center gap-4 px-4 py-2 text-xl hover:rounded-md hover:border-transparent hover:bg-rose-300 hover:text-text @(currentController == "Account" ? "bg-rose-300 text-text font-bold rounded-md border-transparent" : "")">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-person" viewBox="0 0 16 16"><path d="M8 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m2-3a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 8c0 1-1 1-1 1H3s-1 0-1-1 1-4 6-4 6 3 6 4m-1-.004c-.001-.246-.154-.986-.832-1.664C11.516 10.68 10.289 10 8 10s-3.516.68-4.168 1.332c-.678.678-.83 1.418-.832 1.664z" /></svg>
+                        My Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="flex flex-col justify-around gap-1 border-t border-rose-300 pt-4">
+            <a asp-controller="Account" asp-action="Logout" class="flex items-center gap-4 px-4 py-2 text-xl text-red-700 hover:rounded-md hover:border-transparent hover:bg-rose-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-box-arrow-right" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M10 12.5a.5.5 0 0 1-.5.5h-8a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 .5.5v2a.5.5 0 0 0 1 0v-2A1.5 1.5 0 0 0 9.5 2h-8A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h8a1.5 1.5 0 0 0 1.5-1.5v-2a.5.5 0 0 0-1 0z" /><path fill-rule="evenodd" d="M15.854 8.354a.5.5 0 0 0 0-.708l-3-3a.5.5 0 0 0-.708.708L14.293 7.5H5.5a.5.5 0 0 0 0 1h8.793l-2.147 2.146a.5.5 0 0 0 .708.708z" /></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+    <div class="info">@Html.Raw(TempData["Info"])</div>
+    <main class="h-screen flex-1 overflow-y-auto p-8">@RenderBody()</main>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/jquery.unobtrusive-ajax.min.js"></script>
+    <script src="/js/jquery.validate.min.js"></script>
+    <script src="/js/jquery.validate.unobtrusive.min.js"></script>
+    <script src="/js/app.js" asp-append-version="true"></script>
+    @RenderSection("foot", false)
+    @RenderSection("Scripts", false)
+</body>
+</html>

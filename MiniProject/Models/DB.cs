@@ -11,6 +11,7 @@ public class DB(DbContextOptions options) : DbContext(options)
     public DbSet<User> Users {  get; set; }
     public DbSet<Member> Members { get; set; }
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<SupAdmin> SupAdmin { get; set; }
     public DbSet<Subscription> Subscriptions { get; set; }
     public DbSet<Bookmark> Bookmarks { get; set; }
     public DbSet<ReadingHistory> ReadingHistories { get; set; }
@@ -45,7 +46,7 @@ public class Member : User
     public bool IsBlocked { get; set; }
 }
 
-public class SudoAdmin : User { }
+public class SupAdmin : User { }
 
 public class Admin : User { }
 public class Reporter : User 
