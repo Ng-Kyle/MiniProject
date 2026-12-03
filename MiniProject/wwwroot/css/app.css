@@ -1,4 +1,5 @@
 ﻿@import "tailwindcss";
+@plugin "@tailwindcss/typography";
 @theme {
     --color-bg-dark: hsl(0 0% 90%);
     --color-bg: hsl(0 0% 95%);
