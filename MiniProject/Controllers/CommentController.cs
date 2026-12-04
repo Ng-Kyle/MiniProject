@@ -25,11 +25,11 @@ public class CommentController(DB db) : Controller
         if (!await IsSubscribed())
         {
             TempData["Info"] = "Please subscribe to write comments.";
-            return RedirectToAction("Details", "Bookmark", new { id = articleId });
+            return RedirectToAction("Details", "Article", new { id = articleId });
         }
 
         if (string.IsNullOrWhiteSpace(text))
-            return RedirectToAction("Details", "Bookmark", new { id = articleId });
+            return RedirectToAction("Details", "Article", new { id = articleId });
 
         int uid = CurrentUserId;
         var article = await db.Articles.FindAsync(articleId);
@@ -59,7 +59,7 @@ public class CommentController(DB db) : Controller
         });
         await db.SaveChangesAsync();
 
-        return RedirectToAction("Details", "Bookmark", new { id = articleId });
+        return RedirectToAction("Details", "Article", new { id = articleId });
     }
 
     public async Task<IActionResult> Edit(int id)
@@ -107,7 +107,7 @@ public class CommentController(DB db) : Controller
         c.UpdatedAt = DateTime.Now;
         await db.SaveChangesAsync();
 
-        return RedirectToAction("Details", "Bookmark", new { id = c.Article.ArticleId });
+        RedirectToAction("Details", "Article", new { articleId = c.Article.ArticleId });
     }
 
     // delete comment include replies comment
@@ -127,6 +127,6 @@ public class CommentController(DB db) : Controller
         db.Comments.Remove(c);
         await db.SaveChangesAsync();
 
-        return RedirectToAction("Details", "Bookmark", new { id = articleId });
+        return RedirectToAction("Details", "Article", new { id = articleId });
     }
 }

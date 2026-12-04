@@ -158,7 +158,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         return View(a);
     }
 
-    public IActionResult Details(int? id, int? articleId)
+    /*public IActionResult Details(int? id, int? articleId)
     {
         var key = articleId ?? id;
         if (key == null) return NotFound();
@@ -172,7 +172,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         if (article == null) return NotFound();
 
         return View(article);
-    }
+    }*/
 
     public IActionResult Edit(int articleId)
     {

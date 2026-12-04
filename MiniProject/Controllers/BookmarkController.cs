@@ -93,7 +93,7 @@ public class BookmarkController(DB db) : Controller
             .OrderByDescending(c => c.CreatedAt)
             .ToListAsync();
 
-        return View(article);
+        return PartialView(article);
     }
 
     [HttpPost]
