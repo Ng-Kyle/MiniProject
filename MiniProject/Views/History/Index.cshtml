@@ -56,8 +56,8 @@
                         <div class="cat-card-body">
                             <h2 class="cat-card-title">@h.Article.Title</h2>
                             <div class="flex items-center justify-between">
-                                <a asp-controller="Bookmark" asp-action="Details" asp-route-id="@h.Article.ArticleId"
-                                   class="cat-card-link">Read Article &rarr;</a>
+                                <a asp-controller="Article" asp-action="Details" asp-route-articleId="@h.Article.ArticleId"
+                                    class="cat-card-link">Read Article &rarr;</a>
                                 <form asp-controller="History" asp-action="Remove" asp-route-id="@h.ReadingHistoryId" method="post">
                                     <button type="submit" class="rounded-sm border border-rose-400 px-3 py-1 hover:bg-rose-200">Remove</button>
                                 </form>
