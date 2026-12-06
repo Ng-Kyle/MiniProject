@@ -1,4 +1,5 @@
-﻿
+﻿@model ArticleVM
+
 @{
     Layout = "_Layout";
 }
@@ -26,10 +27,7 @@
         <p class="text-text-muted">Sidebar placeholder</p>
     </aside>
     </div>
-</article>
 
-@if (User.IsInRole("Member"))
-{
     <div id="article-extras"></div>
 
     <script>
@@ -56,4 +54,3 @@
             btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
         });
     </script>
-}
