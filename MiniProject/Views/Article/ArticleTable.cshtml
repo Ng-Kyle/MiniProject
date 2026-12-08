@@ -44,7 +44,17 @@
                 <td class="px-4 py-2 text-text-muted">@article.Genre.Name</td>
                 <td class="px-4 py-2 text-text-muted">@article.PublishedAt</td>
                 <td class="px-4 py-2 text-text-muted">@article.UpdatedAt</td>
-                <td class="px-4 py-2 text-text-muted">@article.Comments.Count</td>
+                <td class="px-4 py-2 text-text-muted">
+                    @if (User.IsInRole("Reporter"))
+                    {
+                        <a asp-controller="CommentReporter" asp-action="Index" asp-route-articleId="@article.ArticleId"
+                            class="underline hover:text-rose-300">@article.Comments.Count</a>
+                    }
+                    else
+                    {
+                        @article.Comments.Count
+                    }
+                </td>
                 <td class="px-4 py-2 text-right">
                     <div class="flex justify-end gap-4">
                             <a class="cursor-pointer font-semibold text-text transition-colors duration-200 hover:text-rose-300" asp-controller="Article" asp-action="Edit" asp-route-articleId="@article.ArticleId">

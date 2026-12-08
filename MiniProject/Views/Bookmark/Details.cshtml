@@ -1,28 +1,14 @@
 ﻿@model Article
-
-<h1>@Model.Title</h1>
+@{
+    Layout = null;
+}
 
 @if (User.IsInRole("Member") && ViewBag.IsSubscribed == true)
 {
-    <button id="bmBtn" data-id="@Model.ArticleId">
+    <button id="bmBtn" data-id="@Model.ArticleId"
+            class="my-4 rounded-md bg-rose-200 px-4 py-2 font-semibold hover:bg-rose-300">
         @(ViewBag.IsBookmarked == true ? "🌟 Collected" : "⭐ Collect")
     </button>
-
-    <script>
-        document.getElementById("bmBtn").addEventListener("click", async e => {
-            const btn = e.currentTarget;
-            const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
-            const data = await res.json();
-
-            if (data.needSubscribe) {
-                alert("Subscribe to bookmark articles.");
-                return;
-            }
-            btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
-        });
-    </script>
 }
-
-<div>@Html.Raw(Model.HTMLContent)</div>
 
 <partial name="~/Views/Comment/Comments.cshtml" model="Model" />

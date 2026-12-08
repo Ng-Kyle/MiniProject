@@ -56,31 +56,36 @@ public class BookmarkController(DB db) : Controller
         return View(list);
     }
 
+    [AllowAnonymous]
     public async Task<IActionResult> Details(int id)
     {
-        // only published articles can be opened
         var article = await db.Articles
             .FirstOrDefaultAsync(a => a.ArticleId == id && a.Status == "Published");
         if (article == null) return NotFound();
 
-        int uid = CurrentUserId;
-        bool subscribed = await IsSubscribed();
-        ViewBag.IsSubscribed = subscribed;
+        ViewBag.IsSubscribed = false;
         ViewBag.IsBookmarked = false;
 
-        if (subscribed)
+        if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member"))
         {
-            ViewBag.IsBookmarked = await db.Bookmarks
-                .AnyAsync(b => b.Member.UserId == uid && b.Article.ArticleId == id);
+            int uid = CurrentUserId;
+            bool subscribed = await IsSubscribed();
+            ViewBag.IsSubscribed = subscribed;
 
-            // record history（if have then no repeat）
-            bool exists = await db.ReadingHistories
-                .AnyAsync(h => h.Member.UserId == uid && h.Article.ArticleId == id);
-            if (!exists)
+            if (subscribed)
             {
-                var member = await db.Members.FindAsync(uid);
-                db.ReadingHistories.Add(new ReadingHistory { Member = member!, Article = article });
-                await db.SaveChangesAsync();
+                ViewBag.IsBookmarked = await db.Bookmarks
+                    .AnyAsync(b => b.Member.UserId == uid && b.Article.ArticleId == id);
+
+                // record history（if have then no repeat）
+                bool exists = await db.ReadingHistories
+                    .AnyAsync(h => h.Member.UserId == uid && h.Article.ArticleId == id);
+                if (!exists)
+                {
+                    var member = await db.Members.FindAsync(uid);
+                    db.ReadingHistories.Add(new ReadingHistory { Member = member!, Article = article });
+                    await db.SaveChangesAsync();
+                }
             }
         }
 
@@ -93,7 +98,7 @@ public class BookmarkController(DB db) : Controller
             .OrderByDescending(c => c.CreatedAt)
             .ToListAsync();
 
-        return View(article);
+        return PartialView(article);
     }
 
     [HttpPost]

@@ -117,7 +117,7 @@ public class ArticleController(DB db, Helper hp) : Controller
     public IActionResult List(string? title, string? sort, string? direction, int? CategoryId,int page = 1)
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
-        var searched = db.Articles.Include(g => g.Genre).Where(a => a.Title.Contains(title)).Where(a => a.Status == "Published");
+        var searched = db.Articles.Include(g => g.Genre).Include(a => a.Comments).Where(a => a.Title.Contains(title)).Where(a => a.Status == "Published");
         if (User.IsInRole("Reporter")) 
         {
             searched = searched.Where(a => a.Reporter.Email == User.Identity.Name);    
@@ -158,21 +158,6 @@ public class ArticleController(DB db, Helper hp) : Controller
         return View(a);
     }
 
-    public IActionResult Details(int? id, int? articleId)
-    {
-        var key = articleId ?? id;
-        if (key == null) return NotFound();
-
-        var article = db.Articles
-            .Include(a => a.Genre)
-            .Include(a => a.ArticleImages)
-            .AsNoTracking()
-            .FirstOrDefault(a => a.ArticleId == key && a.Status == "Published");
-
-        if (article == null) return NotFound();
-
-        return View(article);
-    }
 
     public IActionResult Edit(int articleId)
     {
