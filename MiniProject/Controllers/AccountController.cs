@@ -32,6 +32,12 @@ public class AccountController(DB db, Helper hp) : Controller
         if (u == null || !hp.VerifyPassword(u.PasswordHash, vm.Password))
         {
             ModelState.AddModelError("", "Login credentials do not match.");
+
+            if (u == null)
+            {
+                ModelState.Remove(nameof(vm.Email));
+                vm.Email = "";
+            }
         }
         else if (u is Member { IsBlocked: true })
         {
