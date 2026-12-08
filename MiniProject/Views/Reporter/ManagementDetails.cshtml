@@ -31,5 +31,8 @@
         <form method="post" asp-action="ResetPassword" asp-route-userId="@Model.UserId" onsubmit="return confirm('Email a new temporary password to this reporter?')">
             <button class="member-button">Reset Password</button>
         </form>
+        <form method="post" asp-action="Delete" asp-route-userId="@Model.UserId" onsubmit="return confirm('Delete this reporter? This cannot be undone.')">
+            <button class="member-button member-button-outline">Delete</button>
+        </form>
     </div>
 </div>

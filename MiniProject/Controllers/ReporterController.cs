@@ -87,6 +87,27 @@ public class ReporterController(DB db, Helper hp) : Controller
         return View(vm);
     }
 
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Delete(int userId)
+    {
+        var target = db.Users.OfType<Reporter>().FirstOrDefault(a => a.UserId == userId);
+        if (target == null)
+        {
+            TempData["Info"] = "Admin not found.";
+            return RedirectToAction(nameof(Reporter));
+        }
+
+
+        db.Users.Remove(target);
+        db.SaveChanges();
+
+        TempData["Info"] = $"Reporter '{WebUtility.HtmlEncode(target.FirstName + " " + target.LastName)}' has been deleted.";
+        return RedirectToAction(nameof(Reporter));
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult ResetPassword(int userId)

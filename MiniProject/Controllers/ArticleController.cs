@@ -118,10 +118,7 @@ public class ArticleController(DB db, Helper hp) : Controller
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
         var searched = db.Articles.Include(g => g.Genre).Include(a => a.Comments).Where(a => a.Title.Contains(title)).Where(a => a.Status == "Published");
-        if (User.IsInRole("Reporter")) 
-        {
-            searched = searched.Where(a => a.Reporter.Email == User.Identity.Name);    
-        }
+        
         ViewBag.Sort = sort;
         ViewBag.Direction = direction;
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
