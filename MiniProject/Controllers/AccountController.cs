@@ -96,6 +96,13 @@ public class AccountController(DB db, Helper hp) : Controller
         if (db.Users.Any(u => u.Email == vm.Email))
         {
             ModelState.AddModelError("Email", "Email already in use.");
+
+        }
+
+        string? captcha = Request.Form["g-recaptcha-response"];
+        if (!await hp.VerifyCaptcha(captcha))
+        {
+            ModelState.AddModelError("", "Please confirm that you are not a robot.");
         }
 
         if (ModelState.IsValid)
