@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin, SupAdmin")]
 public class CommentManageController(DB db) : Controller
 {
     public async Task<IActionResult> Index(string? search)

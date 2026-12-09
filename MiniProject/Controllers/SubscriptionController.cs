@@ -105,7 +105,7 @@ public class SubscriptionController(
 
     // ===================== Admin =====================
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, SupAdmin")]
     public async Task<IActionResult> Subscribers(string? q)
     {
         var query = db.Subscriptions
@@ -126,7 +126,7 @@ public class SubscriptionController(
         return View("AdminSubscribers", list);
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, SupAdmin")]
     public async Task<IActionResult> Send(string? q)
     {
         var items = NewsletterStore.All();
@@ -161,7 +161,7 @@ public class SubscriptionController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, SupAdmin")]
     public async Task<IActionResult> Schedule(DateTime? scheduledAt, List<int> articleIds)
     {
         if (scheduledAt == null || articleIds.Count == 0)
@@ -189,7 +189,7 @@ public class SubscriptionController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin, SupAdmin")]
     public IActionResult Remove(int id)
     {
         if (NewsletterStore.Remove(id))

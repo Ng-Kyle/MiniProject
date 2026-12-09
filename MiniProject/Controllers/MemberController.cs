@@ -5,7 +5,7 @@ using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin, SupAdmin")]
 public class MemberController(DB db) : Controller
 {
 public IActionResult Management(string? name, string? sort, string? direction, int page = 1)

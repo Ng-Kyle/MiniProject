@@ -6,7 +6,7 @@ using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin, SupAdmin")]
 public class ReporterController(DB db, Helper hp) : Controller
 {
     public IActionResult Management(string? name, string? sort, string? direction, int page = 1)
