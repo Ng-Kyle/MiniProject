@@ -15,7 +15,7 @@ else
         <div class="sub-list">
             @foreach (var r in issue)
             {
-                <a asp-controller="Article" asp-action="Details" asp-route-id="@r.Article.ArticleId" class="sub-item">
+                <a asp-controller="Article" asp-action="Details" asp-route-articleId="@r.Article.ArticleId" class="sub-item">
                     <div>
                         <p class="sub-item-title">@r.Article.Title</p>
                         <p class="sub-item-meta">Published @r.Article.PublishedAt?.ToString("dd MMM yyyy")</p>
