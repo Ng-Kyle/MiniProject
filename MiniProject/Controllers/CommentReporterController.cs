@@ -13,17 +13,32 @@ public class CommentReporterController(DB db) : Controller
         .First();
 
     // Read all article comments and replies
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? articleId)
     {
         int uid = CurrentUserId;
 
-        var list = await db.Comments
+        IQueryable<Comment> q = db.Comments
             .Include(c => c.Member)
             .Include(c => c.Reporter)
             .Include(c => c.Article)
-            .Where(c => c.Article.Reporter.UserId == uid)
-            .OrderByDescending(c => c.CreatedAt)
+            .Include(c => c.Replies).ThenInclude(r => r.Member)
+            .Include(c => c.Replies).ThenInclude(r => r.Reporter)
+            .Where(c => c.Article.Reporter.UserId == uid && c.ParentComment == null);
+
+        if (articleId != null)
+            q = q.Where(c => c.Article.ArticleId == articleId);
+
+        ViewBag.ArticleId = articleId;
+        ViewBag.Articles = await db.Articles
+            .Where(a => a.Reporter.UserId == uid && a.Status == "Published")
+            .OrderBy(a => a.Title)
             .ToListAsync();
+
+        var list = await q.OrderByDescending(c => c.CreatedAt).ToListAsync();
+
+        if (Request.IsAjax())
+            return PartialView("_CommentList", list);
+
         return View(list);
     }
 
@@ -66,7 +81,7 @@ public class CommentReporterController(DB db) : Controller
         });
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId });
     }
 
     // Update only comments the reporter wrote by himself
@@ -82,6 +97,7 @@ public class CommentReporterController(DB db) : Controller
         int uid = CurrentUserId;
 
         var c = await db.Comments
+            .Include(x => x.Article)
             .FirstOrDefaultAsync(x => x.CommentId == id && x.Reporter!.UserId == uid);
         if (c == null) return NotFound();
 
@@ -89,25 +105,27 @@ public class CommentReporterController(DB db) : Controller
         c.UpdatedAt = DateTime.Now;
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId = c.Article.ArticleId });
     }
 
-    // Delete any comment under MY article
+    // Delete only comments the reporter wrote by himself
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
         int uid = CurrentUserId;
 
         var c = await db.Comments
+            .Include(x => x.Article)
             .Include(x => x.Replies)
-            .FirstOrDefaultAsync(x => x.CommentId == id && x.Article.Reporter.UserId == uid);
+            .FirstOrDefaultAsync(x => x.CommentId == id && x.Reporter!.UserId == uid);
         if (c == null) return NotFound();
 
+        int articleId = c.Article.ArticleId;
         db.Comments.RemoveRange(c.Replies);
         db.Comments.Remove(c);
         await db.SaveChangesAsync();
 
         TempData["Info"] = "Comment deleted.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId });
     }
 }

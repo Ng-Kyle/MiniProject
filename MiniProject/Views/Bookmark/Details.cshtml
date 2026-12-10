@@ -1,16 +1,16 @@
 ﻿@model Article
-
-<h1>@Model.Title</h1>
+@{
+    Layout = null;
+}
 
 @if (User.IsInRole("Member") && ViewBag.IsSubscribed == true)
 {
     <button id="bmBtn" data-id="@Model.ArticleId"
-            class="rounded-md border-2 border-bg-dark bg-rose-200 px-4 py-2 font-semibold hover:bg-rose-300">
-
+            class="my-4 rounded-md bg-rose-200 px-4 py-2 font-semibold hover:bg-rose-300">
         @(ViewBag.IsBookmarked == true ? "🌟 Collected" : "⭐ Collect")
     </button>
 }
 
-<div>@Html.Raw(Model.HTMLContent)</div>
-
-<partial name="~/Views/Comment/Comments.cshtml" model="Model" />
+<div id="comments-box">
+    <partial name="~/Views/Comment/Comments.cshtml" model="Model" />
+</div>

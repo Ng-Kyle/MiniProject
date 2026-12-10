@@ -3,6 +3,7 @@
 @model IPagedList<MiniProject.Models.Reporter>
 @{
     Layout = "_AdminLayout";
+    Layout = "_SupAdminLayout";
     ViewBag.Title = "Reporter Management";
 
     string name = ViewBag.Name as string ?? "";
@@ -60,8 +61,11 @@
                             <td>@r.Email</td>
                             <td>
                                 <div class="member-actions">
-                                    <a class="member-button member-button-outline" asp-action="ManagementDetails" asp-route-userId="@r.UserId">Details</a>
-                                </div>
+                                    <a class="member-button member-button-outline" asp-action="ManagementDetails" asp-route-userId="@r.UserId">Details</a>      
+                                    <form method="post" asp-action="Delete" asp-route-userId="@r.UserId" onsubmit="return confirm('Delete this reporter? This cannot be undone.')">
+                                        <button class="member-button member-button-outline">Delete</button>
+                                    </form>
+                                </div>  
                             </td>
                         </tr>
                     }

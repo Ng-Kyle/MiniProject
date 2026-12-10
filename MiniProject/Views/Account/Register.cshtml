@@ -2,6 +2,12 @@
 @{
     Layout = "_AuthorLayout";
     ViewBag.Title = "Register";
+
+    bool passwordError = ViewData.ModelState[nameof(Model.Password)]?.Errors.Count > 0
+                      || ViewData.ModelState[nameof(Model.Confirm)]?.Errors.Count > 0;
+
+    string passwordValue = passwordError ? "" : Model?.Password ?? "";
+    string confirmValue = passwordError ? "" : Model?.Confirm ?? "";
 }
 
 <form method="post" class="auth-page">
@@ -42,7 +48,8 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
             </svg>
-            <input class="auth-input auth-input-password" asp-for="Password" placeholder="Password" autocomplete="new-password" />
+            <input class="auth-input auth-input-password" asp-for="Password" type="password"
+                   value="@passwordValue" placeholder="Password" autocomplete="new-password" />
         </div>
         <span class="auth-hint">At least 8 characters with a letter, a number and a symbol.</span>
         <span class="auth-error" asp-validation-for="Password"></span>
@@ -53,15 +60,14 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="auth-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z" />
             </svg>
-         
-            <input class="auth-input auth-input-password" asp-for="Confirm" placeholder="Confirm Password" autocomplete="new-password" />
-
+            <input class="auth-input auth-input-password" asp-for="Confirm" type="password"
+                   value="@confirmValue" placeholder="Confirm Password" autocomplete="new-password" />
         </div>
         <span class="auth-error" asp-validation-for="Confirm"></span>
     </div>
 
     <div class="auth-captcha">
-        <div class="g-recaptcha" data-sitekey="6Lft27EtAAAAABmWjglFkMYispzyUeK4eR0ln9kJ"></div>
+        <div class="g-recaptcha" data-sitekey="6Ldca0MuAAAAAKWkBxkK5ubrDS7a_xU58_lGHxlr"></div>
     </div>
 
     <div class="auth-actions">

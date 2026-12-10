@@ -32,6 +32,12 @@ public class AccountController(DB db, Helper hp) : Controller
         if (u == null || !hp.VerifyPassword(u.PasswordHash, vm.Password))
         {
             ModelState.AddModelError("", "Login credentials do not match.");
+
+            if (u == null)
+            {
+                ModelState.Remove(nameof(vm.Email));
+                vm.Email = "";
+            }
         }
         else if (u is Member { IsBlocked: true })
         {
@@ -40,7 +46,6 @@ public class AccountController(DB db, Helper hp) : Controller
 
         if (ModelState.IsValid)
         {
-            TempData["Info"] = "Login successfully.";
             hp.SignIn(u!.Email, u.Role);
 
             if (!string.IsNullOrEmpty(returnURL) && Url.IsLocalUrl(returnURL))
@@ -54,7 +59,7 @@ public class AccountController(DB db, Helper hp) : Controller
             }
             else if (u.Role == "Reporter")
             {
-                return RedirectToAction("Index", "Article");
+                return RedirectToAction("List", "Article");
             }
 
             return RedirectToAction("Index", "Home");
@@ -66,7 +71,6 @@ public class AccountController(DB db, Helper hp) : Controller
 
     public IActionResult Logout()
     {
-        TempData["Info"] = "Logout successfully.";
         hp.SignOut();
         return RedirectToAction("Index", "Home");
     }
@@ -92,6 +96,13 @@ public class AccountController(DB db, Helper hp) : Controller
         if (db.Users.Any(u => u.Email == vm.Email))
         {
             ModelState.AddModelError("Email", "Email already in use.");
+
+        }
+
+        string? captcha = Request.Form["g-recaptcha-response"];
+        if (!await hp.VerifyCaptcha(captcha))
+        {
+            ModelState.AddModelError("", "Please confirm that you are not a robot.");
         }
 
         if (ModelState.IsValid)

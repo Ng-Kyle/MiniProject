@@ -124,11 +124,8 @@ public class ArticleController(DB db, Helper hp) : Controller
     public IActionResult List(string? title, string? sort, string? direction, int? CategoryId,int page = 1)
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
-        var searched = db.Articles.Include(g => g.Genre).Where(a => a.Title.Contains(title)).Where(a => a.Status == "Published");
-        if (User.IsInRole("Reporter")) 
-        {
-            searched = searched.Where(a => a.Reporter.Email == User.Identity.Name);    
-        }
+        var searched = db.Articles.Include(g => g.Genre).Include(a => a.Comments).Where(a => a.Title.Contains(title)).Where(a => a.Status == "Published");
+        
         ViewBag.Sort = sort;
         ViewBag.Direction = direction;
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
