@@ -98,7 +98,7 @@ namespace MiniProject.Controllers
         }
 
         // ===================== Admin =====================
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, SupAdmin")]
         public async Task<IActionResult> Manage(string? q, string? sort, string? type, string? usage)
         {
             var query = db.Genres.AsQueryable();
@@ -152,12 +152,12 @@ namespace MiniProject.Controllers
         }
 
         // ---------- Create ----------
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, SupAdmin")]
         public IActionResult Create() => View("AdminCategoryForm", new GenreForm());
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, SupAdmin")]
         public async Task<IActionResult> Create(GenreForm vm)
         {
             vm.Name = vm.Name?.Trim() ?? "";
@@ -175,7 +175,7 @@ namespace MiniProject.Controllers
         }
 
         // ---------- Edit ----------
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, SupAdmin")]
         public async Task<IActionResult> Edit(int id)
         {
             var genre = await db.Genres.FindAsync(id);
@@ -192,7 +192,7 @@ namespace MiniProject.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, SupAdmin")]
         public async Task<IActionResult> Edit(GenreForm vm)
         {
             var genre = await db.Genres.FindAsync(vm.GenreId);
@@ -223,7 +223,7 @@ namespace MiniProject.Controllers
         // ---------- Delete ----------
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin, SupAdmin")]
         public async Task<IActionResult> Delete(int id)
         {
             var genre = await db.Genres.FindAsync(id);

@@ -1,6 +1,6 @@
 ﻿@model List<Comment>
 @{
-    Layout = "_AdminLayout";
+    Layout = User.IsInRole("SupAdmin") ? "_SupAdminLayout" : "_AdminLayout";
 }
 
 <section class="flex flex-1 flex-col">
