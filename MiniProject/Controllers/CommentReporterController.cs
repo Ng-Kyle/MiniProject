@@ -35,6 +35,10 @@ public class CommentReporterController(DB db) : Controller
             .ToListAsync();
 
         var list = await q.OrderByDescending(c => c.CreatedAt).ToListAsync();
+
+        if (Request.IsAjax())
+            return PartialView("_CommentList", list);
+
         return View(list);
     }
 
