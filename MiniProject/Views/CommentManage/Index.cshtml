@@ -1,6 +1,6 @@
 ﻿@model List<Comment>
 @{
-    Layout = "_AdminLayout";
+    Layout = User.IsInRole("Admin") ? "_AdminLayout" : "_SupAdminLayout";
     ViewData["Title"] = "Manage Comments";
     var articles = (List<Article>)ViewBag.Articles;
 }
