@@ -21,7 +21,7 @@ namespace MiniProject.Controllers
                 return RedirectToAction("Admins", "SupAdmin");
             }
 
-            return View();
+            return RedirectToAction("Index","Category");
         }
     }
 }

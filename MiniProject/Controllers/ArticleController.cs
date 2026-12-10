@@ -10,17 +10,18 @@ public class ArticleController(DB db, Helper hp) : Controller
 {
     public IActionResult Index()
     {
-        return View();
+        return RedirectToAction("List");
     }
 
     public IActionResult Details(int articleId)
     {
-        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a => a.Reporter).FirstOrDefault(a => a.ArticleId == articleId);
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a => a.Reporter).FirstOrDefault(a => a.ArticleId == articleId && a.Status == "Published");
         if (article == null)
         {
             TempData["Info"] = "This article doesn't exist.";
             return RedirectToAction("Index");
         }
+        var advertisements = db.Advertisements.Where(a => a.IsActive);
         ArticleVM vm = new ArticleVM()
         {
             Title = article.Title,
@@ -31,6 +32,8 @@ public class ArticleController(DB db, Helper hp) : Controller
             Reporter = article.Reporter,
             ArticleImages = article.ArticleImages,
             Comments = article.Comments,
+            TopAdvertisement = advertisements.Where(a => a.Position == "Top").OrderBy(a => Guid.NewGuid()).FirstOrDefault(),
+            BottomAdvertisement = advertisements.Where(a => a.Position == "Bottom").OrderBy(a => Guid.NewGuid()).FirstOrDefault()
         }; 
         return View(vm);
     }
@@ -73,6 +76,10 @@ public class ArticleController(DB db, Helper hp) : Controller
         else
         {
             var e = hp.ValidatePhoto(vm.CoverImage);
+            if (e == "")
+            {
+                e = hp.ValidateArticle(vm.CoverImage);
+            }
             if (e != "")
             {
                 ModelState.AddModelError(nameof(vm.CoverImage), e);
@@ -155,7 +162,6 @@ public class ArticleController(DB db, Helper hp) : Controller
         return View(a);
     }
 
-
     public IActionResult Edit(int articleId)
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
@@ -219,6 +225,10 @@ public class ArticleController(DB db, Helper hp) : Controller
         if (vm.CoverImage != null)
         {
             var e = hp.ValidatePhoto(vm.CoverImage);
+            if (e == "")
+            {
+                e = hp.ValidateArticle(vm.CoverImage);
+            }
             if (e != "")
             {
                 ModelState.AddModelError(nameof(vm.CoverImage), e);

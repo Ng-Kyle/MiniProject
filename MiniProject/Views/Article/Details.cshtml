@@ -1,57 +1,68 @@
-﻿@model ArticleVM
-
-@{
+﻿@{
     Layout = "_Layout";
 }
-
-<div class="flex flex-1 gap-4">
-    <div class="flex flex-1 flex-col py-8 pl-24">
-        <div class="flex flex-col gap-4">
-            <a class="self-start font-bold text-rose-300 hover:text-rose-400">@Model.Genre.Name.ToUpper()</a>
-            <h2 class="text-text text-5xl font-bold">@Model.Title</h2>
-            <div>
-                <p class="text-text-muted">By: @Model.Reporter.FirstName @Model.Reporter.LastName</p>
-                 <p class="text-text-muted">Published:  @Model.PublishedAt</p>
-                 <p class="text-text-muted">Last Updated: @Model.UpdatedAt</p>
-    </div>
-            <div class="aspect-video max-h-[684px] w-full overflow-hidden">
-                <img class="size-full object-cover" src="/images/articles/@Model.ArticleImages.First().ImageLink"/>
-    </div>
-            <article class="prose text-text max-w-none py-8">
-        @Html.Raw(Model.HTMLContent)
-            </article>
+@model ArticleVM
+<div class="flex flex-col gap-4 px-24">
+    @if(Model.TopAdvertisement != null)
+    {
+        <a href="@Model.TopAdvertisement.TargetURL" class="block aspect-[970/250] w-full max-w-[970px] self-center">
+            <img class="size-full object-contain" src="/images/advertisements/@Model.TopAdvertisement.ImageLink" alt="@Model.TopAdvertisement.Title"/>
+        </a>   
+    }
+    <div class="flex flex-1 gap-4">
+        <div class="flex flex-1 flex-col py-8">
+            <div class="flex flex-col gap-4">
+                <a class="self-start font-bold text-rose-300 hover:text-rose-400">@Model.Genre.Name.ToUpper()</a>
+                <h2 class="text-text text-5xl font-bold">@Model.Title</h2>
+                <div>
+                    <p class="text-text-muted">By: @Model.Reporter.FirstName @Model.Reporter.LastName</p>
+                    <p class="text-text-muted">Published:  @Model.PublishedAt</p>
+                    <p class="text-text-muted">Last Updated: @Model.UpdatedAt</p>
+                </div>
+                <div class="aspect-video max-h-[684px] w-full overflow-hidden">
+                    <img class="size-full object-cover" src="/images/articles/@Model.ArticleImages.First().ImageLink"/>
+                </div>
+                <article class="prose text-text max-w-none py-8">
+                    @Html.Raw(Model.HTMLContent)
+                </article>
+            </div>
         </div>
     </div>
-    <aside class="border-bg-dark bg-bg-light mt-8 mr-8
-                  flex w-96 shrink-0 flex-col rounded-md border p-4">
-        <p class="text-text-muted">Sidebar placeholder</p>
-    </aside>
-    </div>
-</article>
+        @if(Model.BottomAdvertisement != null)
+    {
+        <a href="@Model.BottomAdvertisement.TargetURL" class="block aspect-[970/250] w-full max-w-[970px] self-center">
+            <img class="size-full object-contain" src="/images/advertisements/@Model.BottomAdvertisement.ImageLink" alt="@Model.BottomAdvertisement.Title"/>
+        </a>   
+    }
+</div>
 
+
+@if (User.IsInRole("Member"))
+{
     <div id="article-extras"></div>
 
     <script>
         (async () => {
-            const id = new URLSearchParams(location.search).get("articleId");
-            if (!id) return;
+        const id = new URLSearchParams(location.search).get("articleId");
+        if (!id) return;
 
-            const res = await fetch(`/Bookmark/Details/${id}`);
-            if (res.ok)
-                document.getElementById("article-extras").innerHTML = await res.text();
+        const res = await fetch(`/Bookmark/Details/${id}`);
+        if (res.ok)
+        document.getElementById("article-extras").innerHTML = await res.text();
         })();
 
         document.addEventListener("click", async e => {
-            const btn = e.target.closest("#bmBtn");
-            if (!btn) return;
+        const btn = e.target.closest("#bmBtn");
+        if (!btn) return;
 
-            const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
-            const data = await res.json();
+        const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
+        const data = await res.json();
 
-            if (data.needSubscribe) {
-                alert("Subscribe to bookmark articles.");
-                return;
-            }
-            btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
+        if (data.needSubscribe) {
+        alert("Subscribe to bookmark articles.");
+        return;
+        }
+        btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
         });
     </script>
+}
