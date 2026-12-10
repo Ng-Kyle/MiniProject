@@ -28,7 +28,10 @@ public class CommentManageController(DB db) : Controller
 
         ViewBag.Search = search;
         ViewBag.ArticleId = articleId;
-        ViewBag.Articles = await db.Articles.OrderBy(a => a.Title).ToListAsync();
+        ViewBag.Articles = await db.Articles
+            .Where(a => a.Status == "Published")
+            .OrderBy(a => a.Title)
+            .ToListAsync();
 
         var list = await q.OrderByDescending(c => c.CreatedAt).ToListAsync();
         return View(list);
