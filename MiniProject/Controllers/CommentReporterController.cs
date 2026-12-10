@@ -77,7 +77,7 @@ public class CommentReporterController(DB db) : Controller
         });
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId });
     }
 
     // Update only comments the reporter wrote by himself
@@ -93,6 +93,7 @@ public class CommentReporterController(DB db) : Controller
         int uid = CurrentUserId;
 
         var c = await db.Comments
+            .Include(x => x.Article)
             .FirstOrDefaultAsync(x => x.CommentId == id && x.Reporter!.UserId == uid);
         if (c == null) return NotFound();
 
@@ -100,7 +101,7 @@ public class CommentReporterController(DB db) : Controller
         c.UpdatedAt = DateTime.Now;
         await db.SaveChangesAsync();
 
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId = c.Article.ArticleId });
     }
 
     // Delete only comments the reporter wrote by himself
@@ -110,15 +111,17 @@ public class CommentReporterController(DB db) : Controller
         int uid = CurrentUserId;
 
         var c = await db.Comments
+            .Include(x => x.Article)
             .Include(x => x.Replies)
             .FirstOrDefaultAsync(x => x.CommentId == id && x.Reporter!.UserId == uid);
         if (c == null) return NotFound();
 
+        int articleId = c.Article.ArticleId;
         db.Comments.RemoveRange(c.Replies);
         db.Comments.Remove(c);
         await db.SaveChangesAsync();
 
         TempData["Info"] = "Comment deleted.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId });
     }
 }

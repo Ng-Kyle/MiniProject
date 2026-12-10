@@ -1,4 +1,4 @@
-﻿    using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MiniProject.Models;
@@ -6,13 +6,16 @@ using MiniProject.Models;
 [Authorize(Roles = "Admin")]
 public class CommentManageController(DB db) : Controller
 {
-    public async Task<IActionResult> Index(string? search)
+    public async Task<IActionResult> Index(string? search, int? articleId)
     {
         var q = db.Comments
             .Include(c => c.Member)
             .Include(c => c.Reporter)
             .Include(c => c.Article)
             .AsQueryable();
+
+        if (articleId != null)
+            q = q.Where(c => c.Article.ArticleId == articleId);
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -24,13 +27,16 @@ public class CommentManageController(DB db) : Controller
         }
 
         ViewBag.Search = search;
+        ViewBag.ArticleId = articleId;
+        ViewBag.Articles = await db.Articles.OrderBy(a => a.Title).ToListAsync();
+
         var list = await q.OrderByDescending(c => c.CreatedAt).ToListAsync();
         return View(list);
     }
 
     // delete（NoAction，delete replies first）
     [HttpPost]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(int id, int? articleId)
     {
         var c = await db.Comments
             .Include(x => x.Replies)
@@ -42,6 +48,6 @@ public class CommentManageController(DB db) : Controller
         await db.SaveChangesAsync();
 
         TempData["Info"] = "Comment deleted.";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(nameof(Index), new { articleId });
     }
 }

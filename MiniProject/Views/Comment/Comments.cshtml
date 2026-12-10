@@ -12,7 +12,8 @@
     }
     else if (User.IsInRole("Member") && ViewBag.IsSubscribed == true)
     {
-        <form asp-controller="Comment" asp-action="Add" method="post" class="mb-6 flex flex-col gap-2">
+        <form asp-controller="Comment" asp-action="Add" method="post" class="mb-6 flex flex-col gap-2"
+              data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box">
             <input type="hidden" name="articleId" value="@Model.ArticleId" />
             <textarea name="text" rows="3" required placeholder="Write a comment..."
                       class="w-full rounded-md border border-bg-dark bg-bg-light p-3"></textarea>
@@ -52,7 +53,7 @@
                 @if (c.AuthorEmail() == User.Identity!.Name && ViewBag.IsSubscribed == true)
                 {
                     <form asp-controller="Comment" asp-action="Edit" asp-route-id="@c.CommentId" method="post"
-                          class="edit mt-2 flex flex-col gap-2" style="display:none">
+                          data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box" class="edit mt-2 flex flex-col gap-2" style="display:none">
                         <textarea name="text" rows="3" required
                                   class="w-full rounded-md border border-bg-dark bg-bg p-2">@c.Text</textarea>
                         <div class="flex gap-2">
@@ -66,18 +67,10 @@
                 <div class="actions mt-2 flex items-center gap-4 text-sm font-semibold">
                     @if (ViewBag.IsSubscribed == true)
                     {
-                        <details class="w-full">
-                            <summary class="cursor-pointer text-rose-400 hover:underline">Reply</summary>
-                            <form asp-controller="Comment" asp-action="Add" method="post" class="mt-2 flex flex-col gap-2">
-                                <input type="hidden" name="articleId" value="@Model.ArticleId" />
-                                <input type="hidden" name="parentId" value="@c.CommentId" />
-                                <textarea name="text" rows="2" required
-                                          class="w-full rounded-md border border-bg-dark bg-bg p-2"></textarea>
-                                <div>
-                                    <button type="submit" class="rounded-md bg-rose-200 px-3 py-1 text-text hover:bg-rose-300">Send</button>
-                                </div>
-                            </form>
-                        </details>
+                        <button type="button" class="text-rose-400 hover:underline"
+                                onclick="var b = event.currentTarget; var f = b.closest('[data-comment]').querySelector('.replybox'); var open = f.style.display === 'none'; f.style.display = open ? 'flex' : 'none'; b.querySelector('.arrow').textContent = open ? '\u25BC' : '\u25B6';">
+                            <span class="arrow text-xs">&#9654;</span> Reply
+                        </button>
                     }
 
                     @if (c.AuthorEmail() == User.Identity!.Name)
@@ -85,14 +78,32 @@
                         @if (ViewBag.IsSubscribed == true)
                         {
                             <button type="button" class="text-rose-400 hover:underline"
-                                    onclick="var b=this.closest('[data-comment]'); b.querySelector('.view').style.display='none'; b.querySelector('.edit').style.display='flex'; b.querySelector('.actions').style.display='none';">Edit</button>
+                                    onclick="var b=this.closest('[data-comment]'); b.querySelector('.view').style.display='none'; b.querySelector('.edit').style.display='flex'; b.querySelector('.actions').style.display='none';">
+                                Edit
+                            </button>
                         }
                         <form asp-controller="Comment" asp-action="Delete" asp-route-id="@c.CommentId" method="post"
-                              onsubmit="return confirm('Delete this comment and its replies?')">
+                              data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box"
+                              data-ajax-confirm="Delete this comment and its replies?">
                             <button type="submit" class="text-rose-400 hover:underline">Delete</button>
                         </form>
                     }
                 </div>
+
+                @if (ViewBag.IsSubscribed == true)
+                {
+                    <form asp-controller="Comment" asp-action="Add" method="post"
+                          data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box"
+                          class="replybox mt-2 flex flex-col gap-2" style="display:none">
+                        <input type="hidden" name="articleId" value="@Model.ArticleId" />
+                        <input type="hidden" name="parentId" value="@c.CommentId" />
+                        <textarea name="text" rows="2" required
+                                  class="w-full rounded-md border border-bg-dark bg-bg p-2"></textarea>
+                        <div>
+                            <button type="submit" class="rounded-md bg-rose-200 px-3 py-1 text-text hover:bg-rose-300">Send</button>
+                        </div>
+                    </form>
+                }
 
                 @foreach (var r in c.Replies.OrderBy(x => x.CreatedAt))
                 {
@@ -111,7 +122,7 @@
                         @if (r.AuthorEmail() == User.Identity!.Name && ViewBag.IsSubscribed == true)
                         {
                             <form asp-controller="Comment" asp-action="Edit" asp-route-id="@r.CommentId" method="post"
-                                  class="edit mt-2 flex flex-col gap-2" style="display:none">
+                                  data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box" class="edit mt-2 flex flex-col gap-2" style="display:none">
                                 <textarea name="text" rows="2" required
                                           class="w-full rounded-md border border-bg-dark bg-bg p-2">@r.Text</textarea>
                                 <div class="flex gap-2">
@@ -125,18 +136,10 @@
                         <div class="actions mt-2 flex items-center gap-4 text-sm font-semibold">
                             @if (ViewBag.IsSubscribed == true)
                             {
-                                <details class="w-full">
-                                    <summary class="cursor-pointer text-rose-400 hover:underline">Reply</summary>
-                                    <form asp-controller="Comment" asp-action="Add" method="post" class="mt-2 flex flex-col gap-2">
-                                        <input type="hidden" name="articleId" value="@Model.ArticleId" />
-                                        <input type="hidden" name="parentId" value="@r.CommentId" />
-                                        <textarea name="text" rows="2" required
-                                                  class="w-full rounded-md border border-bg-dark bg-bg p-2"></textarea>
-                                        <div>
-                                            <button type="submit" class="rounded-md bg-rose-200 px-3 py-1 text-text hover:bg-rose-300">Send</button>
-                                        </div>
-                                    </form>
-                                </details>
+                                <button type="button" class="text-rose-400 hover:underline"
+                                        onclick="var b = event.currentTarget; var f = b.closest('[data-comment]').querySelector('.replybox'); var open = f.style.display === 'none'; f.style.display = open ? 'flex' : 'none'; b.querySelector('.arrow').textContent = open ? '\u25BC' : '\u25B6';">
+                                    <span class="arrow text-xs">&#9654;</span> Reply
+                                </button>
                             }
 
                             @if (r.AuthorEmail() == User.Identity!.Name)
@@ -147,11 +150,27 @@
                                             onclick="var b=this.closest('[data-comment]'); b.querySelector('.view').style.display='none'; b.querySelector('.edit').style.display='flex'; b.querySelector('.actions').style.display='none';">Edit</button>
                                 }
                                 <form asp-controller="Comment" asp-action="Delete" asp-route-id="@r.CommentId" method="post"
-                                      onsubmit="return confirm('Delete this comment?')">
+                                      data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box"
+                                      data-ajax-confirm="Delete this comment?">
                                     <button type="submit" class="text-rose-400 hover:underline">Delete</button>
                                 </form>
                             }
                         </div>
+
+                        @if (ViewBag.IsSubscribed == true)
+                        {
+                            <form asp-controller="Comment" asp-action="Add" method="post"
+                                  data-ajax="true" data-ajax-method="post" data-ajax-update="#comments-box"
+                                  class="replybox mt-2 flex flex-col gap-2" style="display:none">
+                                <input type="hidden" name="articleId" value="@Model.ArticleId" />
+                                <input type="hidden" name="parentId" value="@r.CommentId" />
+                                <textarea name="text" rows="2" required
+                                          class="w-full rounded-md border border-bg-dark bg-bg p-2"></textarea>
+                                <div>
+                                    <button type="submit" class="rounded-md bg-rose-200 px-3 py-1 text-text hover:bg-rose-300">Send</button>
+                                </div>
+                            </form>
+                        }
                     </div>
                 }
             </div>
