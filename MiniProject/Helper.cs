@@ -147,6 +147,57 @@ namespace MiniProject
 
 
 
+
+        // ------------------------------------------------------------------------
+        // reCAPTCHA Helper Functions
+        // ------------------------------------------------------------------------
+
+        private static readonly HttpClient captchaClient = new();
+
+        public async Task<bool> VerifyCaptcha(string? token)
+        {
+            string secret = cf["Recaptcha:Secret"] ?? "";
+
+            if (secret == "")
+            {
+                Console.WriteLine("reCAPTCHA: Recaptcha:Secret is missing.");
+                return false;
+            }
+
+            if (string.IsNullOrEmpty(token))
+            {
+                return false;
+            }
+
+            try
+            {
+                var form = new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["secret"] = secret,
+                    ["response"] = token,
+                });
+
+                var response = await captchaClient.PostAsync("https://www.google.com/recaptcha/api/siteverify", form);
+                var json = await response.Content.ReadAsStringAsync();
+
+                using var doc = System.Text.Json.JsonDocument.Parse(json);
+                bool ok = doc.RootElement.TryGetProperty("success", out var success) && success.GetBoolean();
+
+                if (!ok)
+                {
+                    Console.WriteLine("reCAPTCHA failed: " + json);
+                }
+
+                return ok;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("reCAPTCHA error: " + ex.Message);
+                return false;
+            }
+        }
+
+
         // ------------------------------------------------------------------------
         // DateTime Helper Functions
         // ------------------------------------------------------------------------
