@@ -107,7 +107,7 @@ public class CommentController(DB db) : Controller
         c.UpdatedAt = DateTime.Now;
         await db.SaveChangesAsync();
 
-        RedirectToAction("Details", "Article", new { articleId = c.Article.ArticleId });
+        return RedirectToAction("Details", "Article", new { articleId = c.Article.ArticleId });
     }
 
     // delete comment include replies comment

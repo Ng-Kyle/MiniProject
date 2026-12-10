@@ -1,0 +1,40 @@
+﻿@{
+    Layout = User.IsInRole("Reporter") ? "_ReporterLayout" : "_AdminLayout";
+}
+@model AddAdvertisementVM
+<form asp-controller="Advertisement" asp-action="Create" enctype="multipart/form-data" class="flex flex-1 flex-col">
+    <div asp-validation-summary="ModelOnly"></div>
+    <section class="flex flex-1 flex-col">
+        <h2 class="text-text py-4 text-5xl font-bold">Create Advertisement</h2>
+        <div class="bg-bg-light flex flex-1 flex-col gap-4 rounded-md p-8">
+            <div class="flex flex-1 flex-col gap-6">
+                <div class="flex items-center gap-4">
+                    <label class="text-text-muted min-w-16">Title:</label>
+                    <input type="text" asp-for="Title" placeholder="Title..." class="bg-bg border-bg-dark max-w-96 flex-1 rounded-md border-2 p-2"/>
+                    <span asp-validation-for="Title"></span>
+                    </div>
+                <div class="flex items-center gap-4">
+                    <label class="text-text-muted min-w-16">URL:</label>
+                    <input type="text" asp-for="TargetURL" placeholder="https://advertisement.com/" class="bg-bg border-bg-dark max-w-96 flex-1 rounded-md border-2 p-2" />
+                    <span asp-validation-for="TargetURL"></span>
+                </div>
+                <div class="flex items-center gap-4">
+                    <label class="text-text-muted min-w-16">Position:</label>
+                    <select asp-for="Position" class="border-bg-dark bg-bg asp-items= rounded-md border-2 p-2" asp-items="ViewBag.PositionList">
+                        <option value="">Select One</option>
+                    </select>
+                    <span asp-validation-for="Position"></span>
+                </div>
+                <div class="flex items-center gap-4">
+                   <label class="text-text-muted min-w-16">Photo:</label>
+                        <label class="upload border-bg-dark size-64 cursor-pointer border">
+                            <img class="size-full object-contain" src="/images/photo.jpg"/>
+                            <input asp-for="Image" accept="image/jpeg,image/png" type="file" hidden />
+                        </label>    
+                    <span asp-validation-for="Image"></span>
+                </div>
+            </div>
+            <button class="text-text w-full cursor-pointer rounded-md bg-rose-200 p-2 text-center font-semibold transition-colors duration-200 hover:bg-rose-300">Add Advertisement</button>
+        </div>
+    </section>
+</form>

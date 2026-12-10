@@ -23,6 +23,7 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="wwwroot\images\articles\" />
+	  <Folder Include="wwwroot\images\advertisements\" />
 	</ItemGroup>
 	<Target Name="Tailwind" BeforeTargets="Build;PrepareForPublish">
 		<Exec Command="npm install" />

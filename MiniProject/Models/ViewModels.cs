@@ -186,4 +186,44 @@ public class ArticleVM
     public Genre Genre { get; set; }
     public List<ArticleImage> ArticleImages { get; set; } = [];
     public List<Comment> Comments { get; set; } = [];
+    public Advertisement? TopAdvertisement { get; set; }
+
+    public Advertisement? BottomAdvertisement { get; set; }
+}
+
+public class AdvertisementVM
+{
+    public int AdvertisementId { get; set; }
+    public string Title { get; set; }
+    public string ImageLink { get; set; }
+    public string TargetURL { get; set; }
+    public string Position { get; set; }
+    public bool IsActive { get; set; }
+}
+
+public class AddAdvertisementVM
+{
+    [Required]
+    public string Title { get; set; }
+    [Required]
+    public IFormFile Image { get; set; }
+    [Required, Url]
+    public string TargetURL { get; set; }
+    [Required]
+    public string Position { get; set; }
+}
+
+public class EditAdvertisementVM
+{
+    [Required]
+    public int AdvertisementId { get; set; }
+    [Required]
+    public string Title { get; set; }
+    [Required, Url]
+    public string TargetURL { get; set; }
+    [Required]
+    public string Position { get; set; }
+    public bool IsActive { get; set; }
+    public IFormFile? Image { get; set; }
+    public string? ExistingImage { get; set; }
 }

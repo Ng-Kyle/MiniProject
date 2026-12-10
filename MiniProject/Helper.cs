@@ -39,6 +39,32 @@ namespace MiniProject
             return "";
         }
 
+        public string ValidateAdvertisement(IFormFile f) 
+        {
+            using var stream = f.OpenReadStream();
+            var imageInfo = Image.Identify(stream);
+
+            if (imageInfo == null ||
+                imageInfo.Width != 970 ||
+                imageInfo.Height != 250)
+            {
+                return "Advertisement image resolution must be exactly 970 × 250 pixels.";
+            }
+            return "";
+        }
+        public string ValidateArticle(IFormFile f)
+        {
+            using var stream = f.OpenReadStream();
+            var imageInfo = Image.Identify(stream);
+
+            if (imageInfo == null ||
+                imageInfo.Width != 1200 ||
+                imageInfo.Height != 675)
+            {
+                return "Article image resolution must be exactly 1200 × 675 pixels.";
+            }
+            return "";
+        }
         public string SavePhoto(IFormFile f, string folder)
         {
             var file = Guid.NewGuid().ToString("n") + ".jpg";
