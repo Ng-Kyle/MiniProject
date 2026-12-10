@@ -1,6 +1,4 @@
-﻿@model ArticleVM
-
-@{
+﻿@{
     Layout = "_Layout";
 }
 @model ArticleVM
@@ -45,25 +43,26 @@
 
     <script>
         (async () => {
-            const id = new URLSearchParams(location.search).get("articleId");
-            if (!id) return;
+        const id = new URLSearchParams(location.search).get("articleId");
+        if (!id) return;
 
-            const res = await fetch(`/Bookmark/Details/${id}`);
-            if (res.ok)
-                document.getElementById("article-extras").innerHTML = await res.text();
+        const res = await fetch(`/Bookmark/Details/${id}`);
+        if (res.ok)
+        document.getElementById("article-extras").innerHTML = await res.text();
         })();
 
         document.addEventListener("click", async e => {
-            const btn = e.target.closest("#bmBtn");
-            if (!btn) return;
+        const btn = e.target.closest("#bmBtn");
+        if (!btn) return;
 
-            const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
-            const data = await res.json();
+        const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
+        const data = await res.json();
 
-            if (data.needSubscribe) {
-                alert("Subscribe to bookmark articles.");
-                return;
-            }
-            btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
+        if (data.needSubscribe) {
+        alert("Subscribe to bookmark articles.");
+        return;
+        }
+        btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
         });
     </script>
+}
