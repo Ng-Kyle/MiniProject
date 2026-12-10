@@ -19,8 +19,27 @@ public class CommentController(DB db) : Controller
             .AnyAsync(s => s.Member.UserId == uid && s.IsActive);
     }
 
-    IActionResult BackToArticle(int articleId) =>
-        RedirectToAction("Details", "Article", new { articleId });
+    // AJAX
+    async Task<IActionResult> Done(int articleId)
+    {
+        if (!Request.IsAjax())
+            return RedirectToAction("Details", "Article", new { articleId });
+
+        var article = await db.Articles.FindAsync(articleId);
+        if (article == null) return NotFound();
+
+        ViewBag.IsSubscribed = await IsSubscribed();
+        ViewBag.Comments = await db.Comments
+            .Where(c => c.Article.ArticleId == articleId && c.ParentComment == null)
+            .Include(c => c.Member)
+            .Include(c => c.Reporter)
+            .Include(c => c.Replies).ThenInclude(r => r.Member)
+            .Include(c => c.Replies).ThenInclude(r => r.Reporter)
+            .OrderByDescending(c => c.CreatedAt)
+            .ToListAsync();
+
+        return PartialView("~/Views/Comment/Comments.cshtml", article);
+    }
 
     [HttpPost]
     public async Task<IActionResult> Add(int articleId, string text, int? parentId)
@@ -28,11 +47,11 @@ public class CommentController(DB db) : Controller
         if (!await IsSubscribed())
         {
             TempData["Info"] = "Please subscribe to write comments.";
-            return BackToArticle(articleId);
+            return await Done(articleId);
         }
 
         if (string.IsNullOrWhiteSpace(text))
-            return BackToArticle(articleId);
+            return await Done(articleId);
 
         int uid = CurrentUserId;
         var article = await db.Articles.FindAsync(articleId);
@@ -62,7 +81,7 @@ public class CommentController(DB db) : Controller
         });
         await db.SaveChangesAsync();
 
-        return BackToArticle(articleId);
+        return await Done(articleId);
     }
 
     // edit on article page
@@ -81,20 +100,20 @@ public class CommentController(DB db) : Controller
         if (!await IsSubscribed())
         {
             TempData["Info"] = "Please subscribe to edit comments.";
-            return BackToArticle(articleId);
+            return await Done(articleId);
         }
 
         if (string.IsNullOrWhiteSpace(text))
         {
             TempData["Info"] = "Comment cannot be empty.";
-            return BackToArticle(articleId);
+            return await Done(articleId);
         }
 
         c.Text = text.Trim();
         c.UpdatedAt = DateTime.Now;
         await db.SaveChangesAsync();
 
-        return BackToArticle(articleId);
+        return await Done(articleId);
     }
 
     // delete comment include replies commentx
@@ -114,6 +133,6 @@ public class CommentController(DB db) : Controller
         db.Comments.Remove(c);
         await db.SaveChangesAsync();
 
-        return BackToArticle(articleId);
+        return await Done(articleId);
     }
 }

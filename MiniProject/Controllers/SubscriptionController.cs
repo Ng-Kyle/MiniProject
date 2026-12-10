@@ -363,7 +363,7 @@ public static class NewsletterJob
         var sb = new StringBuilder();
         sb.Append("<h2>New featured articles</h2><ul>");
         foreach (var a in articles)
-            sb.Append($"<li><a href=\"{baseUrl}/Article/Details/{a.Id}\">{WebUtility.HtmlEncode(a.Title)}</a></li>");
+            sb.Append($"<li><a href=\"{baseUrl}/Article/Details?articleId={a.Id}\">{WebUtility.HtmlEncode(a.Title)}</a></li>");
         sb.Append("</ul>");
         sb.Append($"<p><a href=\"{baseUrl}/Subscription\">View the newsletter on the site</a></p>");
         sb.Append($"<p style=\"color:#666;font-size:12px\">You are receiving this because you subscribed. <a href=\"{baseUrl}/Subscription\">Unsubscribe</a></p>");

@@ -1,17 +1,30 @@
 ﻿@model List<Comment>
 @{
-    Layout = User.IsInRole("SupAdmin") ? "_SupAdminLayout" : "_AdminLayout";
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Comments";
+    var articles = (List<Article>)ViewBag.Articles;
 }
 
 <section class="flex flex-1 flex-col">
     <h2 class="py-4 text-5xl font-bold text-text">Manage Comments</h2>
 
-    <form method="get" class="mb-4 flex max-w-xl gap-2">
+    <form method="get" class="mb-4 flex flex-wrap items-center gap-2">
+        <select name="articleId" onchange="event.currentTarget.form.submit()"
+                class="max-w-xs rounded-md border border-bg-dark bg-bg-light px-3 py-2">
+            <option value="">All articles</option>
+            @foreach (var a in articles)
+            {
+                <option value="@a.ArticleId" selected="@(ViewBag.ArticleId == a.ArticleId)">@a.Title</option>
+            }
+        </select>
         <input type="text" name="search" value="@ViewBag.Search"
                placeholder="Search comment, article or email..."
-               class="h-8 flex-1 border-2 border-bg-dark bg-bg-light p-2" />
-        <button type="submit" class="rounded-md bg-rose-200 px-3 font-semibold hover:bg-rose-300">Search</button>
-        <a asp-action="Index" class="self-center text-rose-400 underline">Reset</a>
+               class="h-10 w-80 border-2 border-bg-dark bg-bg-light p-2" />
+        <button type="submit" class="rounded-md bg-rose-200 px-3 py-2 font-semibold hover:bg-rose-300">Search</button>
+        @if (ViewBag.ArticleId != null || !string.IsNullOrWhiteSpace((string?)ViewBag.Search))
+        {
+            <a asp-action="Index" class="text-rose-400 underline">Show all articles</a>
+        }
     </form>
 
     @if (Model.Count == 0)
@@ -34,8 +47,6 @@
             <tbody>
                 @foreach (var c in Model)
                 {
-                    MiniProject.Models.User? author = (MiniProject.Models.User?)c.Member ?? c.Reporter;
-
                     <tr class="border-b border-bg-dark">
                         <td class="p-2">@c.Article.Title</td>
                         <td class="p-2">@c.AuthorName() (@c.AuthorEmail())@(c.IsByReporter() ? " [Reporter]" : "")</td>
@@ -45,6 +56,7 @@
                         <td class="p-2">
                             <form asp-action="Delete" asp-route-id="@c.CommentId" method="post"
                                   onsubmit="return confirm('Delete this comment and its replies?')">
+                                <input type="hidden" name="articleId" value="@ViewBag.ArticleId" />
                                 <button type="submit" class="rounded-md bg-rose-200 px-3 py-1 font-semibold hover:bg-rose-300">Delete</button>
                             </form>
                         </td>
