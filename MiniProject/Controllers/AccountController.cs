@@ -55,7 +55,7 @@ public class AccountController(DB db, Helper hp) : Controller
 
             if (u.Role == "Admin")
             {
-                return RedirectToAction("Index", "Admin");
+                return RedirectToAction("List", "Article");
             }
             else if (u.Role == "Reporter")
             {
