@@ -2,8 +2,7 @@
 @using X.PagedList.Mvc.Core
 @model IPagedList<MiniProject.Models.Member>
 @{
-Layout = "_AdminLayout";
-Layout = "_SupAdminLayout";
+Layout = User.IsInRole("Admin") ? "_AdminLayout" : "_SupAdminLayout";
 ViewBag.Title = "Member Management";
 
 string name = ViewBag.Name as string ?? "";

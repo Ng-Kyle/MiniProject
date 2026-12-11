@@ -3,8 +3,7 @@
     var isEdit = Model.GenreId != 0;
     var title = isEdit ? "Edit Category" : "Add Category";
     ViewData["Title"] = title;
-    Layout = "_AdminLayout";
-    Layout = "_SupAdminLayout";
+    Layout = User.IsInRole("Admin") ? "_AdminLayout" : "_SupAdminLayout";
 }
 
 <div class="nl-page">

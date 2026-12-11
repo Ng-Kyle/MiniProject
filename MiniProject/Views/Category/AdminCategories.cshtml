@@ -1,8 +1,7 @@
 ﻿@model List<GenreRow>
 @{
     ViewData["Title"] = "Categories";
-    Layout = "_AdminLayout";
-    Layout = "_SupAdminLayout";
+    Layout = User.IsInRole("Admin") ? "_AdminLayout" : "_SupAdminLayout";
     var sort = (string?)ViewBag.Sort;
     var type = (string?)ViewBag.Type;
     var usage = (string?)ViewBag.Usage;

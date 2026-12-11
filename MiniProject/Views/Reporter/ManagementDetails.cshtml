@@ -1,7 +1,6 @@
 ﻿@model MiniProject.Models.Reporter
 @{
-    Layout = "_AdminLayout";
-    Layout = "_SupAdminLayout";
+    Layout = User.IsInRole("Admin") ? "_AdminLayout" : "_SupAdminLayout";
     ViewBag.Title = "Reporter Details";
 }
 
