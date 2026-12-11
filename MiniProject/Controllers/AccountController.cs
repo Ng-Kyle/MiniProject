@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
-using System.Net.Mail;
 
 namespace MiniProject.Controllers;
 
@@ -139,74 +138,19 @@ public class AccountController(DB db, Helper hp) : Controller
 
         if (ModelState.IsValid)
         {
-            if (u is Member)
+            string token = hp.CreateResetToken(u!);
+            string link = Url.Action("SetNewPassword", "Account", new { token }, Request.Scheme)
+                          ?? $"/Account/SetNewPassword?token={token}";
+
+            try
             {
-                string randomPass = hp.RandomPassword();
-                u.PasswordHash = hp.HashPassword(randomPass);
+                hp.SendResetLinkEmail(u!, link, "We received a request to reset your password.");
                 db.SaveChanges();
-
-                string fullName = $"{u.FirstName} {u.LastName}";
-                var mail = new MailMessage();
-
-                mail.From = new MailAddress("anonfigures@gmail.com", "Online News Support");
-                mail.To.Add(new MailAddress(u.Email, fullName));
-                mail.Subject = "Reset Password - Online News System";
-                mail.IsBodyHtml = true;
-
-                string loginUrl = Url.Action("Login", "Account", null, Request.Scheme) ?? "/Account/Login";
-
-                mail.Body = $@"
-                <div style=""max-width: 500px; margin: 20px auto; background-color: #FFF4ED; border: 2px solid #000000; border-radius: 12px; padding: 24px; font-family: Arial, sans-serif; box-shadow: 4px 4px 0px #000000;"">
-                    <h2 style=""color: #000000; margin-top: 0; padding-bottom: 10px; border-bottom: 2px solid #000000;"">Online News System</h2>
-                
-                    <p style=""font-size: 16px; color: #111111;"">Hello <b>{fullName}</b>,</p>
-                    <p style=""font-size: 14px; color: #333333; line-height: 1.5;"">
-                        We received a request to reset your password. Your temporary password is:
-                    </p>
-                
-                    <div style=""text-align: center; margin: 24px 0;"">
-                        <span style=""display: inline-block; background-color: #FFFFFF; border: 2px dashed #000000; border-radius: 8px; padding: 12px 28px; font-size: 22px; font-weight: bold; letter-spacing: 3px; color: #D6336C;"">
-                            {randomPass}
-                        </span>
-                    </div>
-
-                    <p style=""font-size: 13px; color: #555555; text-align: center;"">
-                        Please log in using this password and immediately change it in your profile.
-                    </p>
-
-                    <div style=""text-align: center; margin-top: 24px;"">
-                        <a href=""{loginUrl}"" style=""background-color: #FFB2BD; color: #000000; text-decoration: none; padding: 10px 24px; border: 2px solid #000000; border-radius: 6px; font-weight: bold; display: inline-block;"">
-                            Go to Login
-                        </a>
-                    </div>
-                </div>";
-
-                try
-                {
-                    hp.SendEmail(mail);
-                    TempData["Info"] = "A temporary password has been sent to your email.If that email is registered, we've sent a link";
-                }
-                catch
-                {
-                    TempData["Info"] = $"Password reset to <b>{randomPass}</b> (Email proxy failed).";
-                }
+                TempData["Info"] = $"A password reset link has been sent to your email. It expires in {Helper.ResetLinkMinutes} minutes.";
             }
-            else
+            catch
             {
-                string token = hp.CreateResetToken(u!);
-                string link = Url.Action("SetNewPassword", "Account", new { token }, Request.Scheme)
-                              ?? $"/Account/SetNewPassword?token={token}";
-
-                try
-                {
-                    hp.SendResetLinkEmail(u!, link, "We received a request to reset your password.");
-                    db.SaveChanges();
-                    TempData["Info"] = "A password reset link has been sent to your email.";
-                }
-                catch
-                {
-                    TempData["Info"] = "We could not send the email. Please try again later.";
-                }
+                TempData["Info"] = "We could not send the email. Please try again later.";
             }
 
             return RedirectToAction("Login");

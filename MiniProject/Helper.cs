@@ -151,7 +151,7 @@ namespace MiniProject
         // Password Reset Link Helper Functions (Admin / SupAdmin / Reporter)
         // ------------------------------------------------------------------------
 
-        public const int ResetLinkMinutes = 30;
+        public const int ResetLinkMinutes = 5;
 
         public string HashToken(string token)
         {
