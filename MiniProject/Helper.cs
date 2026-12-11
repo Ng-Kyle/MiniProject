@@ -5,12 +5,15 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Extensions.Localization;
 using Microsoft.IdentityModel.Tokens;
+using MiniProject.Models;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Processing;
 using System.Drawing;
 using System.Net;
 using System.Net.Mail;
 using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace MiniProject
@@ -144,6 +147,65 @@ namespace MiniProject
             return password;
         }
 
+        // ------------------------------------------------------------------------
+        // Password Reset Link Helper Functions (Admin / SupAdmin / Reporter)
+        // ------------------------------------------------------------------------
+
+        public const int ResetLinkMinutes = 30;
+
+        public string HashToken(string token)
+        {
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        }
+
+
+        public string CreateResetToken(User u)
+        {
+            string token = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
+
+            u.ResetTokenHash = HashToken(token);
+            u.ResetTokenExpiry = DateTime.UtcNow.AddMinutes(ResetLinkMinutes);
+
+            return token;
+        }
+
+        public void SendResetLinkEmail(User u, string link, string reason)
+        {
+            string fullName = $"{u.FirstName} {u.LastName}";
+            string safeName = WebUtility.HtmlEncode(fullName);
+            string safeLink = WebUtility.HtmlEncode(link);
+
+            var mail = new MailMessage();
+            mail.To.Add(new MailAddress(u.Email, fullName));
+            mail.Subject = "Reset Password - Online News System";
+            mail.IsBodyHtml = true;
+            mail.Body = $@"
+            <div style=""max-width: 500px; margin: 20px auto; background-color: #FFF4ED; border: 2px solid #000000; border-radius: 12px; padding: 24px; font-family: Arial, sans-serif; box-shadow: 4px 4px 0px #000000;"">
+                <h2 style=""color: #000000; margin-top: 0; padding-bottom: 10px; border-bottom: 2px solid #000000;"">Online News System</h2>
+
+                <p style=""font-size: 16px; color: #111111;"">Hello <b>{safeName}</b>,</p>
+                <p style=""font-size: 14px; color: #333333; line-height: 1.5;"">
+                    {reason} Click the button below to choose a new password.
+                </p>
+
+                <div style=""text-align: center; margin: 24px 0;"">
+                    <a href=""{safeLink}"" style=""background-color: #FFB2BD; color: #000000; text-decoration: none; padding: 12px 28px; border: 2px solid #000000; border-radius: 6px; font-weight: bold; display: inline-block;"">
+                        Set New Password
+                    </a>
+                </div>
+
+                <p style=""font-size: 13px; color: #555555; text-align: center;"">
+                    This link works once and expires in {ResetLinkMinutes} minutes.<br>
+                    If you did not expect this email, you can ignore it. Your current password will keep working.
+                </p>
+
+                <p style=""font-size: 11px; color: #777777; word-break: break-all;"">
+                    If the button does not work, copy this link into your browser:<br>{safeLink}
+                </p>
+            </div>";
+
+            SendEmail(mail);
+        }
 
 
         // ------------------------------------------------------------------------

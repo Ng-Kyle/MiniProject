@@ -96,6 +96,22 @@ public class UpdatePasswordVM
     public string Confirm { get; set; }
 }
 
+public class SetNewPasswordVM
+{
+    public string Token { get; set; }
+
+    [Required(ErrorMessage = "Your password is required.")]
+    [StringLength(100, ErrorMessage = "Your password cannot exceed 100 characters."), DataType(DataType.Password)]
+    [RegularExpression(@"^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$", ErrorMessage = "Password must be at least 8 characters with a letter, a number and a symbol.")]
+    [DisplayName("New Password")]
+    public string New { get; set; }
+
+    [Required(ErrorMessage = "Your passwords do not match."), Compare("New", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
+    [DisplayName("Confirm Password")]
+    public string Confirm { get; set; }
+}
+
+
 public class RegisterAdminVM
 {
     [Required(ErrorMessage = "First name is required.")]
@@ -121,6 +137,7 @@ public class RegisterAdminVM
     [Required(ErrorMessage = "Your passwords do not match."), Compare("Password", ErrorMessage = "Your passwords do not match."), DataType(DataType.Password)]
     public string ConfirmPassword { get; set; } = null!;
 }
+
 
 public class ArticleCreateVM
 {

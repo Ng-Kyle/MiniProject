@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
-using System.Net.Mail;
 using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
@@ -87,25 +86,22 @@ public class ReporterController(DB db, Helper hp) : Controller
         return View(vm);
     }
 
-
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int userId)
     {
-        var target = db.Users.OfType<Reporter>().FirstOrDefault(a => a.UserId == userId);
+        var target = db.Users.OfType<Reporter>().FirstOrDefault(r => r.UserId == userId);
         if (target == null)
         {
-            TempData["Info"] = "Admin not found.";
-            return RedirectToAction(nameof(Reporter));
+            TempData["Info"] = "Reporter not found.";
+            return RedirectToAction(nameof(Management));
         }
-
 
         db.Users.Remove(target);
         db.SaveChanges();
 
         TempData["Info"] = $"Reporter '{WebUtility.HtmlEncode(target.FirstName + " " + target.LastName)}' has been deleted.";
-        return RedirectToAction(nameof(Reporter));
+        return RedirectToAction(nameof(Management));
     }
 
     [HttpPost]
@@ -119,53 +115,21 @@ public class ReporterController(DB db, Helper hp) : Controller
             return RedirectToAction(nameof(Management));
         }
 
-        string randomPass = hp.RandomPassword();
         string fullName = $"{reporter.FirstName} {reporter.LastName}";
-        string safeName = WebUtility.HtmlEncode(fullName);
-        string loginUrl = Url.Action("Login", "Account", null, Request.Scheme) ?? "/Account/Login";
-
-        var mail = new MailMessage();
-        mail.To.Add(new MailAddress(reporter.Email, fullName));
-        mail.Subject = "Reset Password - Online News System";
-        mail.IsBodyHtml = true;
-        mail.Body = $@"
-        <div style=""max-width: 500px; margin: 20px auto; background-color: #FFF4ED; border: 2px solid #000000; border-radius: 12px; padding: 24px; font-family: Arial, sans-serif; box-shadow: 4px 4px 0px #000000;"">
-            <h2 style=""color: #000000; margin-top: 0; padding-bottom: 10px; border-bottom: 2px solid #000000;"">Online News System</h2>
-
-            <p style=""font-size: 16px; color: #111111;"">Hello <b>{safeName}</b>,</p>
-            <p style=""font-size: 14px; color: #333333; line-height: 1.5;"">
-                An administrator has reset your password. Your temporary password is:
-            </p>
-
-            <div style=""text-align: center; margin: 24px 0;"">
-                <span style=""display: inline-block; background-color: #FFFFFF; border: 2px dashed #000000; border-radius: 8px; padding: 12px 28px; font-size: 22px; font-weight: bold; letter-spacing: 3px; color: #D6336C;"">
-                    {randomPass}
-                </span>
-            </div>
-
-            <p style=""font-size: 13px; color: #555555; text-align: center;"">
-                Please log in using this password and immediately change it in your profile.
-            </p>
-
-            <div style=""text-align: center; margin-top: 24px;"">
-                <a href=""{loginUrl}"" style=""background-color: #FFB2BD; color: #000000; text-decoration: none; padding: 10px 24px; border: 2px solid #000000; border-radius: 6px; font-weight: bold; display: inline-block;"">
-                    Go to Login
-                </a>
-            </div>
-        </div>";
+        string token = hp.CreateResetToken(reporter);
+        string link = Url.Action("SetNewPassword", "Account", new { token }, Request.Scheme)
+                      ?? $"/Account/SetNewPassword?token={token}";
 
         try
         {
-            hp.SendEmail(mail);
-
-            reporter.PasswordHash = hp.HashPassword(randomPass);
+            hp.SendResetLinkEmail(reporter, link, "An administrator has asked for your password to be reset.");
             db.SaveChanges();
 
-            TempData["Info"] = $"A temporary password has been emailed to '{WebUtility.HtmlEncode(fullName)}'.";
+            TempData["Info"] = $"A password reset link has been emailed to '{WebUtility.HtmlEncode(fullName)}'.";
         }
         catch
         {
-            TempData["Info"] = "We could not send the email. The password was not changed.";
+            TempData["Info"] = "We could not send the email. Nothing was changed.";
         }
 
         return RedirectToAction(nameof(ManagementDetails), new { userId });

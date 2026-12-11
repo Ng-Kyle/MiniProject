@@ -51,7 +51,7 @@ namespace MiniProject.Migrations
 
                     b.HasKey("AdvertisementId");
 
-                    b.ToTable("Advertisements", (string)null);
+                    b.ToTable("Advertisements");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Article", b =>
@@ -95,7 +95,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("ReporterUserId");
 
-                    b.ToTable("Articles", (string)null);
+                    b.ToTable("Articles");
                 });
 
             modelBuilder.Entity("MiniProject.Models.ArticleImage", b =>
@@ -117,7 +117,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("ArticleId");
 
-                    b.ToTable("ArticleImages", (string)null);
+                    b.ToTable("ArticleImages");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Bookmark", b =>
@@ -140,7 +140,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("MemberUserId");
 
-                    b.ToTable("Bookmarks", (string)null);
+                    b.ToTable("Bookmarks");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Comment", b =>
@@ -183,7 +183,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("ReporterUserId");
 
-                    b.ToTable("Comments", (string)null);
+                    b.ToTable("Comments");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Genre", b =>
@@ -200,7 +200,7 @@ namespace MiniProject.Migrations
 
                     b.HasKey("GenreId");
 
-                    b.ToTable("Genres", (string)null);
+                    b.ToTable("Genres");
                 });
 
             modelBuilder.Entity("MiniProject.Models.ReadingHistory", b =>
@@ -223,7 +223,7 @@ namespace MiniProject.Migrations
 
                     b.HasIndex("MemberUserId");
 
-                    b.ToTable("ReadingHistories", (string)null);
+                    b.ToTable("ReadingHistories");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Subscription", b =>
@@ -245,7 +245,7 @@ namespace MiniProject.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("Subscriptions", (string)null);
+                    b.ToTable("Subscriptions");
                 });
 
             modelBuilder.Entity("MiniProject.Models.User", b =>
@@ -280,9 +280,16 @@ namespace MiniProject.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("ResetTokenExpiry")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ResetTokenHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
                     b.HasKey("UserId");
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("User");
 
@@ -311,6 +318,13 @@ namespace MiniProject.Migrations
                     b.HasBaseType("MiniProject.Models.User");
 
                     b.HasDiscriminator().HasValue("Reporter");
+                });
+
+            modelBuilder.Entity("MiniProject.Models.SupAdmin", b =>
+                {
+                    b.HasBaseType("MiniProject.Models.User");
+
+                    b.HasDiscriminator().HasValue("SupAdmin");
                 });
 
             modelBuilder.Entity("MiniProject.Models.Article", b =>
