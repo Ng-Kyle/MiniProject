@@ -37,32 +37,41 @@
 </div>
 
 
-@if (User.IsInRole("Member"))
-{
-    <div id="article-extras"></div>
+<div id="article-extras"></div>
 
-    <script>
-        (async () => {
-        const id = new URLSearchParams(location.search).get("articleId");
-        if (!id) return;
+<script>
+   
+    const articleId = new URLSearchParams(location.search).get("articleId")
+        || location.pathname.split("/").pop();
 
-        const res = await fetch(`/Bookmark/Details/${id}`);
+    // collect and comment
+    (async () => {
+        const box = document.getElementById("article-extras");
+        if (!box) return;
+
+        const res = await fetch(`/Bookmark/Details/${articleId}`);
         if (res.ok)
-        document.getElementById("article-extras").innerHTML = await res.text();
-        })();
+            box.innerHTML = await res.text();
+    })();
 
-        document.addEventListener("click", async e => {
-        const btn = e.target.closest("#bmBtn");
-        if (!btn) return;
+    // collect button is loaded asynchronously, so listen on the whole document
+    document.addEventListener("click", async e => {
+        const target = e.target;
+        const btn = target instanceof Element ? target.closest("#bmBtn") : null;
+        if (!(btn instanceof HTMLButtonElement) || btn.disabled) return;
+        btn.disabled = true;
 
-        const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
-        const data = await res.json();
+        try {
+            const res = await fetch(`/Bookmark/Toggle?articleId=${btn.dataset.id}`, { method: "POST" });
+            const data = await res.json();
 
-        if (data.needSubscribe) {
-        alert("Subscribe to bookmark articles.");
-        return;
+            if (data.needSubscribe) {
+                alert("Subscribe to bookmark articles.");
+                return;
+            }
+            btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
+        } finally {
+            btn.disabled = false;
         }
-        btn.textContent = data.bookmarked ? "🌟 Collected" : "⭐ Collect";
-        });
-    </script>
-}
+    });
+</script>

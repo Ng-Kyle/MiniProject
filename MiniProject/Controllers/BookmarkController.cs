@@ -109,11 +109,12 @@ public class BookmarkController(DB db) : Controller
 
         int uid = CurrentUserId;
 
-        var bm = await db.Bookmarks
-            .FirstOrDefaultAsync(b => b.Member.UserId == uid && b.Article.ArticleId == articleId);
+        var existing = await db.Bookmarks
+            .Where(b => b.Member.UserId == uid && b.Article.ArticleId == articleId)
+            .ToListAsync();
 
         bool bookmarked;
-        if (bm == null)
+        if (existing.Count == 0)
         {
             var member = await db.Members.FindAsync(uid);
             var article = await db.Articles.FindAsync(articleId);
@@ -124,7 +125,7 @@ public class BookmarkController(DB db) : Controller
         }
         else
         {
-            db.Bookmarks.Remove(bm);
+            db.Bookmarks.RemoveRange(existing);
             bookmarked = false;
         }
 
