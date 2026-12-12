@@ -7,9 +7,8 @@
 <div class="member-page">
     <h2 class="member-title">Register Admin</h2>
 
-    <div class="member-card member-form">
-        <form method="post" class="auth-page">
-            <div class="auth-error" asp-validation-summary="ModelOnly"></div>
+    <form asp-controller="SupAdmin" asp-action="Register" method="post" class="auth-page">
+        <div class="auth-error" asp-validation-summary="ModelOnly"></div>
 
             <div class="auth-field">
                 <div class="auth-box">
