@@ -58,9 +58,20 @@ public class SupAdminController(DB db, Helper hp) : Controller
     {
         string email = vm.Email?.Trim() ?? "";
 
-        if (db.Users.Any(u => u.Email == email))
+        var existing = db.Users.FirstOrDefault(u => u.Email == email);
+
+        if (existing != null)
         {
-            ModelState.AddModelError("Email", "Email already in use.");
+            string owner = existing switch
+            {
+                Member => "a member",
+                Reporter => "a reporter",
+                SupAdmin => "a super admin",
+                Admin => "an admin",
+                _ => "another user"
+            };
+
+            ModelState.AddModelError("Email", $"This email is already used by {owner}.");
         }
 
         if (ModelState.IsValid)

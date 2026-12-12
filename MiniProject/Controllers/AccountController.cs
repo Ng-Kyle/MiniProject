@@ -60,6 +60,10 @@ public class AccountController(DB db, Helper hp) : Controller
             {
                 return RedirectToAction("List", "Article");
             }
+            else if (User.IsInRole("SupAdmin"))
+            {
+                return RedirectToAction("Admins", "SupAdmin");
+            }
 
             return RedirectToAction("Index", "Home");
         }
