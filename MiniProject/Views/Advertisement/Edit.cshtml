@@ -1,5 +1,5 @@
 ﻿@{
-    Layout = User.IsInRole("Reporter") ? "_ReporterLayout" : "_AdminLayout";
+    Layout = User.IsInRole("Reporter") ? "_ReporterLayout" : User.IsInRole("Admin") ? "_AdminLayout" : "_SupAdminLayout";
 }
 @model EditAdvertisementVM
 <form asp-controller="Advertisement" asp-action="Edit" enctype="multipart/form-data" class="flex flex-1 flex-col">
