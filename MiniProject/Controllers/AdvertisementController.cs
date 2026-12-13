@@ -7,7 +7,7 @@ using X.PagedList.Extensions;
 
 namespace MiniProject.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin, SupAdmin")]
 public class AdvertisementController(DB db, Helper hp) : Controller
 {
     public IActionResult Index()
