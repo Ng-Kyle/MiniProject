@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Localization;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -37,6 +38,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         }; 
         return View(vm);
     }
+    [Authorize(Roles = "Reporter")]
     public IActionResult Create()
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
@@ -95,7 +97,10 @@ public class ArticleController(DB db, Helper hp) : Controller
             
             var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
             if (reporter == null)
-                return Forbid();
+            {
+                TempData["Info"] = "You are not a repoter.";
+                return RedirectToAction("List");
+            }
             Article article = new()
             {
                 Title = vm.Title,
@@ -117,10 +122,16 @@ public class ArticleController(DB db, Helper hp) : Controller
             });
             db.Articles.Add(article);
             db.SaveChanges();
+            TempData["Info"] = "Your article was created.";
+            if(status == "Draft")
+            {
+                return RedirectToAction("DraftList");
+            }
             return RedirectToAction("List");
         }
         return View(vm);
     }
+    [Authorize(Roles = "Reporter, Admin")]
     public IActionResult List(string? title, string? sort, string? direction, int? CategoryId,int page = 1)
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
@@ -161,7 +172,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         }
         return View(a);
     }
-
+    [Authorize(Roles = "Reporter")]
     public IActionResult Edit(int articleId)
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
@@ -174,6 +185,12 @@ public class ArticleController(DB db, Helper hp) : Controller
         if (article.Status != "Published")
         {
             TempData["Info"] = "This article has not been published yet.";
+            return RedirectToAction("List");
+        }
+        var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
+        if (reporter == null || article.Reporter.UserId != reporter.UserId)
+        {
+            TempData["Info"] = "You are not the reporter who created this article.";
             return RedirectToAction("List");
         }
         ArticleEditVM vm = new()
@@ -197,7 +214,10 @@ public class ArticleController(DB db, Helper hp) : Controller
         }
         var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
         if (reporter == null || article.Reporter.UserId != reporter.UserId )
-            return Forbid();
+        {
+            TempData["Info"] = "You are not the reporter who created this article.";
+            return RedirectToAction("List");
+        }
 
         vm.Title = vm.Title?.Trim();
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
@@ -281,7 +301,10 @@ public class ArticleController(DB db, Helper hp) : Controller
         if (article != null)
         {
             if (reporter == null || article.Reporter.UserId != reporter.UserId)
-                return Forbid();
+            {
+                TempData["Info"] = "You are not the reporter who created this article.";
+                return RedirectToAction("List");
+            }
             var images = article.ArticleImages.ToList();
 
             db.Articles.Remove(article);
@@ -295,7 +318,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         TempData["Info"] = "No such article exists.";
         return RedirectToAction("List");
     }
-
+    [Authorize(Roles = "Reporter, Admin")]
     public IActionResult DraftList(string? title, string? sort, string? direction, int? CategoryId, int page = 1)
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
@@ -339,7 +362,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         }
         return View(a);
     }
-
+    [Authorize(Roles = "Reporter")]
     public IActionResult EditDraft(int articleId)
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
@@ -374,8 +397,11 @@ public class ArticleController(DB db, Helper hp) : Controller
             return RedirectToAction("List");
         }
         var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
-        if (reporter == null ||article.Reporter.UserId != reporter.UserId)
-            return Forbid();
+        if (reporter == null || article.Reporter.UserId != reporter.UserId)
+        {
+            TempData["Info"] = "You are not the reporter who created this article.";
+            return RedirectToAction("List");
+        }
         vm.Title = vm.Title?.Trim();
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
         if (ModelState.IsValid(nameof(vm.Title)) && db.Articles.Any(t => t.Title.Equals(vm.Title) && t.ArticleId != article.ArticleId))

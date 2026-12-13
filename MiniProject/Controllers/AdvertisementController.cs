@@ -111,6 +111,7 @@ public class AdvertisementController(DB db, Helper hp) : Controller
             };
             db.Advertisements.Add(advertisement);
             db.SaveChanges();
+            TempData["Info"] = "The advertisement was created.";
             return RedirectToAction("List");
         }
         return View(vm);
@@ -244,6 +245,7 @@ public class AdvertisementController(DB db, Helper hp) : Controller
             {
                 db.SaveChanges();
             }
+            TempData["Info"] = "The advertisement was updated.";
             return RedirectToAction("List");
         }
         return View(vm);
