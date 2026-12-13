@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace MiniProject.Migrations
 {
     /// <inheritdoc />
-    public partial class DBv1 : Migration
+    public partial class DBFinal : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -51,7 +51,10 @@ namespace MiniProject.Migrations
                     LastName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Email = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Discriminator = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false)
+                    ResetTokenHash = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true),
+                    ResetTokenExpiry = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Discriminator = table.Column<string>(type: "nvarchar(8)", maxLength: 8, nullable: false),
+                    IsBlocked = table.Column<bool>(type: "bit", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -70,11 +73,18 @@ namespace MiniProject.Migrations
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     PublishedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    ReporterUserId = table.Column<int>(type: "int", nullable: false)
+                    ReporterUserId = table.Column<int>(type: "int", nullable: false),
+                    GenreId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Articles", x => x.ArticleId);
+                    table.ForeignKey(
+                        name: "FK_Articles_Genres_GenreId",
+                        column: x => x.GenreId,
+                        principalTable: "Genres",
+                        principalColumn: "GenreId",
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_Articles_Users_ReporterUserId",
                         column: x => x.ReporterUserId,
@@ -100,30 +110,6 @@ namespace MiniProject.Migrations
                         column: x => x.UserId,
                         principalTable: "Users",
                         principalColumn: "UserId",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "ArticleGenre",
-                columns: table => new
-                {
-                    ArticlesArticleId = table.Column<int>(type: "int", nullable: false),
-                    GenresGenreId = table.Column<int>(type: "int", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_ArticleGenre", x => new { x.ArticlesArticleId, x.GenresGenreId });
-                    table.ForeignKey(
-                        name: "FK_ArticleGenre_Articles_ArticlesArticleId",
-                        column: x => x.ArticlesArticleId,
-                        principalTable: "Articles",
-                        principalColumn: "ArticleId",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_ArticleGenre_Genres_GenresGenreId",
-                        column: x => x.GenresGenreId,
-                        principalTable: "Genres",
-                        principalColumn: "GenreId",
                         onDelete: ReferentialAction.Cascade);
                 });
 
@@ -182,7 +168,9 @@ namespace MiniProject.Migrations
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     ArticleId = table.Column<int>(type: "int", nullable: false),
-                    MemberUserId = table.Column<int>(type: "int", nullable: false)
+                    MemberUserId = table.Column<int>(type: "int", nullable: true),
+                    ReporterUserId = table.Column<int>(type: "int", nullable: true),
+                    ParentCommentId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -194,8 +182,18 @@ namespace MiniProject.Migrations
                         principalColumn: "ArticleId",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
+                        name: "FK_Comments_Comments_ParentCommentId",
+                        column: x => x.ParentCommentId,
+                        principalTable: "Comments",
+                        principalColumn: "CommentId");
+                    table.ForeignKey(
                         name: "FK_Comments_Users_MemberUserId",
                         column: x => x.MemberUserId,
+                        principalTable: "Users",
+                        principalColumn: "UserId");
+                    table.ForeignKey(
+                        name: "FK_Comments_Users_ReporterUserId",
+                        column: x => x.ReporterUserId,
                         principalTable: "Users",
                         principalColumn: "UserId");
                 });
@@ -226,14 +224,14 @@ namespace MiniProject.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_ArticleGenre_GenresGenreId",
-                table: "ArticleGenre",
-                column: "GenresGenreId");
-
-            migrationBuilder.CreateIndex(
                 name: "IX_ArticleImages_ArticleId",
                 table: "ArticleImages",
                 column: "ArticleId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Articles_GenreId",
+                table: "Articles",
+                column: "GenreId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Articles_ReporterUserId",
@@ -261,6 +259,16 @@ namespace MiniProject.Migrations
                 column: "MemberUserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Comments_ParentCommentId",
+                table: "Comments",
+                column: "ParentCommentId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Comments_ReporterUserId",
+                table: "Comments",
+                column: "ReporterUserId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_ReadingHistories_ArticleId",
                 table: "ReadingHistories",
                 column: "ArticleId");
@@ -284,9 +292,6 @@ namespace MiniProject.Migrations
                 name: "Advertisements");
 
             migrationBuilder.DropTable(
-                name: "ArticleGenre");
-
-            migrationBuilder.DropTable(
                 name: "ArticleImages");
 
             migrationBuilder.DropTable(
@@ -302,10 +307,10 @@ namespace MiniProject.Migrations
                 name: "Subscriptions");
 
             migrationBuilder.DropTable(
-                name: "Genres");
+                name: "Articles");
 
             migrationBuilder.DropTable(
-                name: "Articles");
+                name: "Genres");
 
             migrationBuilder.DropTable(
                 name: "Users");

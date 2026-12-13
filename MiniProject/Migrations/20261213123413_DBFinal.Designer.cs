@@ -12,8 +12,8 @@ using MiniProject.Models;
 namespace MiniProject.Migrations
 {
     [DbContext(typeof(DB))]
-    [Migration("20261211064018_AddPasswordResetToken")]
-    partial class AddPasswordResetToken
+    [Migration("20261213123413_DBFinal")]
+    partial class DBFinal
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

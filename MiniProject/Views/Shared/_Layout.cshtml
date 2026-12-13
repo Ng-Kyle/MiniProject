@@ -20,9 +20,8 @@
 <body class="flex min-h-screen flex-col justify-between">
     <div class="info">@Html.Raw(TempData["Info"])</div>
     <header class="sticky top-0 flex flex-col">
-        <nav class="text-text grid grid-cols-3 items-center bg-rose-200 px-8 py-2 text-2xl font-semibold">
+        <nav class="text-text grid grid-cols-2 items-center bg-rose-200 px-8 py-2 text-2xl font-semibold">
             <a class="flex items-center gap-2 justify-self-start" href="/"><img class="h-12" src="/images/favicon.png" alt="AnonNews"/><h1 class="text-text text-5xl font-semibold">AnonNews</h1></a>
-            <form class="w-full max-w-md justify-self-center"><input class="bg-bg-light w-full rounded-sm p-2 px-4 focus:outline-2 focus:outline-offset-0 focus:outline-rose-400 focus:outline-solid" type="text" placeholder="Search for articles..."/></form>
             <div class="flex items-center gap-4 justify-self-end text-xl">
                 @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Member"))
                 {

@@ -146,6 +146,10 @@ public class ArticleController(DB db, Helper hp) : Controller
         {
             searched = searched.Where(g => g.Genre.GenreId == CategoryId);
         }
+        if (User.IsInRole("Reporter"))
+        {
+            searched = searched.Where(a => a.Reporter.Email == User.Identity.Name);
+        }
 
         Func<Article, object> fSort = sort switch
         {
@@ -176,7 +180,7 @@ public class ArticleController(DB db, Helper hp) : Controller
     public IActionResult Edit(int articleId)
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
-        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == articleId);
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a=>a.Reporter).FirstOrDefault(a => a.ArticleId == articleId);
         if (article == null)
         {
             TempData["Info"] = "No such article exists.";
@@ -206,7 +210,7 @@ public class ArticleController(DB db, Helper hp) : Controller
     [HttpPost]
     public IActionResult Edit(ArticleEditVM vm)
     {
-        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == vm.ArticleId);
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a => a.Reporter).FirstOrDefault(a => a.ArticleId == vm.ArticleId);
         if (article == null)
         {
             TempData["Info"] = "No such article exists.";
@@ -295,7 +299,7 @@ public class ArticleController(DB db, Helper hp) : Controller
     public IActionResult Delete(int articleId)
     {
 
-        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == articleId);
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a => a.Reporter).FirstOrDefault(a => a.ArticleId == articleId);
         var reporter = db.Reporters.FirstOrDefault(r => r.Email == User.Identity!.Name);
         
         if (article != null)
@@ -366,7 +370,7 @@ public class ArticleController(DB db, Helper hp) : Controller
     public IActionResult EditDraft(int articleId)
     {
         ViewBag.CategoryList = new SelectList(db.Genres, "GenreId", "Name");
-        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).FirstOrDefault(a => a.ArticleId == articleId);
+        var article = db.Articles.Include(a => a.ArticleImages).Include(a => a.Genre).Include(a => a.Reporter).FirstOrDefault(a => a.ArticleId == articleId);
         if (article == null)
         {
             TempData["Info"] = "No such article exists.";
