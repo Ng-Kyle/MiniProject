@@ -131,7 +131,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         }
         return View(vm);
     }
-    [Authorize(Roles = "Reporter, Admin")]
+    [Authorize(Roles = "Reporter, Admin, SupAdmin")]
     public IActionResult List(string? title, string? sort, string? direction, int? CategoryId,int page = 1)
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
@@ -322,7 +322,7 @@ public class ArticleController(DB db, Helper hp) : Controller
         TempData["Info"] = "No such article exists.";
         return RedirectToAction("List");
     }
-    [Authorize(Roles = "Reporter, Admin")]
+    [Authorize(Roles = "Reporter, Admin, SupAdmin")]
     public IActionResult DraftList(string? title, string? sort, string? direction, int? CategoryId, int page = 1)
     {
         ViewBag.aTitle = title = title?.Trim() ?? "";
