@@ -212,7 +212,7 @@ public class AccountController(DB db, Helper hp) : Controller
         return db.Users.FirstOrDefault(x => x.ResetTokenHash == hash && x.ResetTokenExpiry > now);
     }
 
-    [Authorize(Roles = "Member, Reporter")]
+    [Authorize(Roles = "Member, ")]
     public IActionResult Profile()
     {
         var u = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);
@@ -221,7 +221,7 @@ public class AccountController(DB db, Helper hp) : Controller
         return View(u);
     }
 
-    [Authorize(Roles = "Member, Reporter")]
+    [Authorize(Roles = "Member, ")]
     public IActionResult UpdateProfile()
     {
         var m = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);
@@ -238,7 +238,7 @@ public class AccountController(DB db, Helper hp) : Controller
     }
 
     [HttpPost]
-    [Authorize(Roles = "Member, Reporter")]
+    [Authorize(Roles = "Member, ")]
     public IActionResult UpdateProfile(UpdateProfileVM vm)
     {
         var m = db.Users.FirstOrDefault(x => x.Email == User.Identity!.Name);
